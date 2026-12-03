@@ -1,5 +1,7 @@
 # Phát hiện & cảnh báo té ngã theo thời gian thực qua camera
 
+[![tests](https://github.com/Kainopain/DATN_Fall_Detection/actions/workflows/tests.yml/badge.svg)](https://github.com/Kainopain/DATN_Fall_Detection/actions/workflows/tests.yml)
+
 Đồ án: *Nghiên cứu và ứng dụng mô hình học sâu trong bài toán giám sát và cảnh báo hành vi bất thường
 theo thời gian thực* — hướng triển khai **phát hiện té ngã từ camera RGB**.
 
