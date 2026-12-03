@@ -1,0 +1,5 @@
+tinh_huong,trang_thai,loi,thong_bao_ws,su_kien_nga,crash,thoi_gian_s
+rtsp_khong_toi_duoc,SYSTEM_ERROR,Không khởi động được nguồn: Không mở được nguồn video: rtsp://127.0.0.1:9/khongc,SYSTEM_ERROR,0,không,11.4
+webcam_khong_ton_tai,SYSTEM_ERROR,Không khởi động được nguồn: Không mở được nguồn video: 9,SYSTEM_ERROR,0,không,6.1
+tep_codec_hong,SYSTEM_ERROR,Không khởi động được nguồn: Không mở được nguồn video: C:\Users\Kain\AppData\Loc,SYSTEM_ERROR,0,không,6.2
+video_ket_thuc,ENDED,,"ENDED,RUNNING,alert",1,không,25.0

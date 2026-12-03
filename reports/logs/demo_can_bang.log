@@ -1,0 +1,12 @@
+adl-02: 1 cảnh báo
+adl-03: 1 cảnh báo
+adl-09: 0 cảnh báo
+adl-14: 1 cảnh báo
+adl-34: 0 cảnh báo
+adl-39: 1 cảnh báo
+fall-05: 1 cảnh báo
+fall-17: 1 cảnh báo
+fall-24: 1 cảnh báo
+fall-26: 1 cảnh báo
+fall-28: 1 cảnh báo
+→ reports\demo\demo_urfall_test_can_bang.mp4 [('adl-02', 1), ('adl-03', 1), ('adl-09', 0), ('adl-14', 1), ('adl-34', 0), ('adl-39', 1), ('fall-05', 1), ('fall-17', 1), ('fall-24', 1), ('fall-26', 1), ('fall-28', 1)]

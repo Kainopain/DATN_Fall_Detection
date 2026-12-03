@@ -1,0 +1,38 @@
+Dữ liệu: mix — clip train/val/test = 4467/431/775
+  OOF fold 1/5: 435 clip
+  OOF fold 2/5: 1428 clip
+  OOF fold 3/5: 613 clip
+  OOF fold 4/5: 1003 clip
+  OOF fold 5/5: 1419 clip
+Ngưỡng chọn (OOF trên 59 clip UR Fall train+val): θ=0.7, k=1
+  ep   1 loss 0.4773 vloss 0.7476 AUPRC 0.8939 F1sk 0.7524 (θ=0.1 k=1)
+  ep   2 loss 0.2804 vloss 0.4971 AUPRC 0.9209 F1sk 0.7837 (θ=0.1 k=1)
+  ep   3 loss 0.2277 vloss 0.4817 AUPRC 0.9290 F1sk 0.7888 (θ=0.1 k=1)
+  ep   4 loss 0.1922 vloss 0.4202 AUPRC 0.9285 F1sk 0.7899 (θ=0.2 k=1)
+  ep   5 loss 0.1791 vloss 0.5175 AUPRC 0.9227 F1sk 0.7806 (θ=0.1 k=1)
+  ep   6 loss 0.1572 vloss 0.3299 AUPRC 0.9295 F1sk 0.7967 (θ=0.1 k=1)
+  ep   7 loss 0.1328 vloss 0.3346 AUPRC 0.9280 F1sk 0.7974 (θ=0.1 k=1)
+  ep   8 loss 0.1447 vloss 0.3250 AUPRC 0.9332 F1sk 0.7940 (θ=0.1 k=1)
+  ep   9 loss 0.1180 vloss 0.3583 AUPRC 0.9284 F1sk 0.7941 (θ=0.1 k=1)
+  ep  10 loss 0.1036 vloss 0.5364 AUPRC 0.9284 F1sk 0.7822 (θ=0.1 k=1)
+  ep  11 loss 0.1054 vloss 0.4650 AUPRC 0.9305 F1sk 0.7919 (θ=0.1 k=1)
+  ep  12 loss 0.1022 vloss 0.4361 AUPRC 0.9283 F1sk 0.7932 (θ=0.1 k=1)
+  ep  13 loss 0.0769 vloss 0.7237 AUPRC 0.9277 F1sk 0.7708 (θ=0.1 k=1)
+  ep  14 loss 0.0782 vloss 0.3828 AUPRC 0.9241 F1sk 0.7915 (θ=0.3 k=1)
+  ep  15 loss 0.0805 vloss 0.3622 AUPRC 0.9307 F1sk 0.8020 (θ=0.1 k=1)
+  ep  16 loss 0.0731 vloss 0.5366 AUPRC 0.9317 F1sk 0.7844 (θ=0.1 k=1)
+  ep  17 loss 0.0851 vloss 0.4029 AUPRC 0.9317 F1sk 0.7946 (θ=0.1 k=1)
+  ep  18 loss 0.0583 vloss 0.6075 AUPRC 0.9320 F1sk 0.7842 (θ=0.1 k=1)
+  ep  19 loss 0.0746 vloss 0.3762 AUPRC 0.9303 F1sk 0.7966 (θ=0.3 k=1)
+  ep  20 loss 0.0621 vloss 0.4791 AUPRC 0.9307 F1sk 0.7891 (θ=0.1 k=1)
+  ep  21 loss 0.0648 vloss 0.5853 AUPRC 0.9271 F1sk 0.7926 (θ=0.1 k=1)
+  ep  22 loss 0.0549 vloss 0.6097 AUPRC 0.9302 F1sk 0.7816 (θ=0.1 k=1)
+  ep  23 loss 0.0597 vloss 0.7220 AUPRC 0.9287 F1sk 0.7724 (θ=0.1 k=1)
+  ep  24 loss 0.0568 vloss 0.5645 AUPRC 0.9253 F1sk 0.7858 (θ=0.1 k=1)
+  ep  25 loss 0.0533 vloss 0.4635 AUPRC 0.9289 F1sk 0.7926 (θ=0.1 k=1)
+[dev_oof] event P=0.878 R=0.697 F1=0.777 FP=232 FA/h=86.30774000206603 delay_med=0.033333333333333215
+[val] event P=0.953 R=0.646 F1=0.770 FP=11 FA/h=100.9431557481519 delay_med=3.3306690738754696e-16
+[test] event P=0.987 R=0.716 F1=0.830 FP=5 FA/h=17.980221756068346 delay_med=0.03333333333333366
+[test_fallvision] event P=0.995 R=0.713 F1=0.830 FP=2 FA/h=7.491416085735102 delay_med=None
+[test_urfall] event P=0.625 R=1.000 F1=0.769 FP=3 FA/h=270.0 delay_med=0.03333333333333366
+→ models\gru\latest

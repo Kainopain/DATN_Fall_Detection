@@ -1,0 +1,2 @@
+can_bang θ=0.7 k=1 {'test_fallvision': (365, 147, 2, 250, 0.713, 0.995), 'test_urfall': (5, 0, 3, 3, 1.0, 0.625)}
+uu_tien_phat_hien θ=0.7 k=1 {'test_fallvision': (365, 147, 2, 250, 0.713, 0.995), 'test_urfall': (5, 0, 3, 3, 1.0, 0.625)}

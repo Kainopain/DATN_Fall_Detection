@@ -1,0 +1,4 @@
+[urfall] {'clips': 70, 'windows': 560, 'pos': 50, 'neg': 481, 'ignored': 29} | nhóm theo split {'train': 49, 'val': 10, 'test': 11} → data\processed\urfall_T20_s5.npz
+[fallvision] {'clips': 5603, 'windows': 21269, 'pos': 0, 'neg': 12840, 'ignored': 8429} | nhóm theo split {'train': 16, 'val': 2, 'test': 2} → data\processed\fallvision_T20_s5.npz
+manifest: data\manifest.csv (5673 dòng)
+QC 7.2: 63 clip ngã gần như đứng yên → gắn cờ can_ra_soat (reports\metrics\qc_flags.csv)

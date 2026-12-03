@@ -1,0 +1,93 @@
+Chế độ đánh giá: fallvision; seeds [42]
+   fold 1/5: θ=0.2 k=1 (66s)
+   fold 2/5: θ=0.3 k=1 (54s)
+   fold 3/5: θ=0.2 k=1 (67s)
+   fold 4/5: θ=0.1 k=1 (80s)
+   fold 5/5: θ=0.1 k=1 (72s)
+   external UR Fall: P 0.433 R 0.867 F1 0.578 FP 34 trễ -0.033333333333333104
+[rules_T20 s42] 448s  win F1 nan  event P/R/F1 0.7923/0.6997/0.7431  FP 529
+   fold 1/5: θ=0.2 k=1 (38s)
+   fold 2/5: θ=0.1 k=1 (33s)
+   fold 3/5: θ=0.1 k=1 (41s)
+   fold 4/5: θ=0.1 k=1 (48s)
+   fold 5/5: θ=0.1 k=1 (44s)
+   external UR Fall: P 0.348 R 0.533 F1 0.421 FP 30 trễ 0.30000000000000027
+[rules_T30 s42] 277s  win F1 nan  event P/R/F1 0.7052/0.4313/0.5353  FP 520
+   fold 1/5: θ=0.5 k=1 (8s)
+   fold 2/5: θ=0.85 k=1 (6s)
+   fold 3/5: θ=0.2 k=1 (7s)
+   fold 4/5: θ=0.1 k=1 (8s)
+   fold 5/5: θ=0.1 k=1 (9s)
+   external UR Fall: P 0.474 R 0.900 F1 0.621 FP 30 trễ -0.06666666666666643
+[mlp_T20 s42] 65s  win F1 nan  event P/R/F1 0.8734/0.7275/0.7938  FP 304
+   fold 1/5: θ=0.2 k=1 (4s)
+   fold 2/5: θ=0.8 k=1 (4s)
+   fold 3/5: θ=0.1 k=1 (5s)
+   fold 4/5: θ=0.1 k=1 (6s)
+   fold 5/5: θ=0.1 k=1 (4s)
+   external UR Fall: P 0.294 R 0.500 F1 0.370 FP 36 trễ 0.6000000000000001
+[mlp_T30 s42] 43s  win F1 nan  event P/R/F1 0.8664/0.4386/0.5824  FP 195
+   fold 1/5: θ=0.3 k=1 (7s)
+   fold 2/5: θ=0.4 k=1 (6s)
+   fold 3/5: θ=0.2 k=1 (7s)
+   fold 4/5: θ=0.2 k=1 (7s)
+   fold 5/5: θ=0.2 k=1 (7s)
+   external UR Fall: P 0.458 R 0.900 F1 0.607 FP 32 trễ -0.06666666666666643
+[rf_T20 s42] 60s  win F1 nan  event P/R/F1 0.8436/0.7611/0.8002  FP 407
+   fold 1/5: θ=0.7 k=1 (402s)
+   fold 2/5: θ=0.85 k=1 (504s)
+   fold 3/5: θ=0.1 k=1 (409s)
+   fold 4/5: θ=0.1 k=1 (369s)
+   fold 5/5: θ=0.1 k=1 (474s)
+   external UR Fall: P 0.482 R 0.900 F1 0.628 FP 29 trễ -0.06666666666666643
+[gru_all_T20 s42] 2552s  win F1 nan  event P/R/F1 0.9082/0.7476/0.8201  FP 218
+   fold 1/5: θ=0.1 k=1 (206s)
+   fold 2/5: θ=0.85 k=1 (335s)
+   fold 3/5: θ=0.1 k=1 (539s)
+   fold 4/5: θ=0.1 k=1 (346s)
+   fold 5/5: θ=0.1 k=1 (274s)
+   external UR Fall: P 0.458 R 0.900 F1 0.607 FP 32 trễ -0.06666666666666643
+[gru_coords_T20 s42] 2024s  win F1 nan  event P/R/F1 0.8408/0.7015/0.7648  FP 383
+   fold 1/5: θ=0.6 k=1 (244s)
+   fold 2/5: θ=0.9 k=1 (321s)
+   fold 3/5: θ=0.1 k=1 (388s)
+   fold 4/5: θ=0.1 k=1 (444s)
+   fold 5/5: θ=0.4 k=1 (440s)
+   external UR Fall: P 0.474 R 0.900 F1 0.621 FP 30 trễ -0.06666666666666643
+[gru_novel_T20 s42] 2409s  win F1 nan  event P/R/F1 0.9008/0.7334/0.8085  FP 233
+   fold 1/5: θ=0.1 k=1 (233s)
+   fold 2/5: θ=0.95 k=1 (410s)
+   fold 3/5: θ=0.8 k=1 (248s)
+   fold 4/5: θ=0.1 k=1 (512s)
+   fold 5/5: θ=0.1 k=1 (407s)
+   external UR Fall: P 0.314 R 0.533 F1 0.395 FP 35 trễ 0.30000000000000027
+[gru_all_T30 s42] 2103s  win F1 nan  event P/R/F1 0.8972/0.439/0.5895  FP 145
+   fold 1/5: θ=0.3 k=1 (270s)
+   fold 2/5: θ=0.8 k=1 (255s)
+   fold 3/5: θ=0.1 k=1 (391s)
+   fold 4/5: θ=0.1 k=1 (320s)
+   fold 5/5: θ=0.1 k=1 (448s)
+   external UR Fall: P 0.429 R 0.900 F1 0.581 FP 36 trễ -0.06666666666666643
+[tcn_all_T20 s42] 2081s  win F1 nan  event P/R/F1 0.8923/0.7469/0.8131  FP 260
+   fold 1/5: θ=0.5 k=1 (4s)
+   fold 2/5: θ=0.75 k=1 (3s)
+   fold 3/5: θ=0.2 k=1 (5s)
+   fold 4/5: θ=0.1 k=1 (6s)
+   fold 5/5: θ=0.1 k=1 (4s)
+   external UR Fall: P 0.435 R 0.900 F1 0.587 FP 35 trễ 0.0
+[mlp_T20_s5 s42] 41s  win F1 nan  event P/R/F1 0.8781/0.7344/0.7998  FP 294
+   fold 1/5: θ=0.7 k=1 (106s)
+   fold 2/5: θ=0.8 k=1 (99s)
+   fold 3/5: θ=0.1 k=1 (188s)
+   fold 4/5: θ=0.1 k=1 (228s)
+   fold 5/5: θ=0.7 k=1 (253s)
+   external UR Fall: P 0.429 R 0.900 F1 0.581 FP 36 trễ -0.06666666666666643
+[gru_all_T20_s5 s42] 1145s  win F1 nan  event P/R/F1 0.891/0.7486/0.8136  FP 264
+   fold 1/5: θ=0.5 k=1 (6s)
+   fold 2/5: θ=0.97 k=1 (5s)
+   fold 3/5: θ=0.9 k=1 (4s)
+   fold 4/5: θ=0.99 k=2 (8s)
+   fold 5/5: θ=0.99 k=1 (5s)
+[gru_all_T20_urfallcv s42] 30s  win F1 0.8267  event P/R/F1 0.84/0.7/0.7636  FP 4
+[gru_all_T20_randomsplit s42] 26s  win F1 0.9412  event P/R/F1 nan/nan/nan  FP 
+→ reports\experiments.csv

@@ -1,0 +1,12 @@
+<section id="dac-trung" data-transition="fade" style="background:#f7f6f2;color:#16202b;font-family:'Be Vietnam Pro', sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<h2 style="font-size:64px;font-weight:700;line-height:1.1">Từ khung xương đến chuỗi đặc trưng</h2>
+<div style="display:flex;gap:24px;align-items:stretch">
+<div style="flex:1;background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px"><p style="font-size:24px;font-weight:600;color:#2a78d6">1 · LẤY MẪU</p><p style="font-size:28px;line-height:1.4">Lấy mẫu lại theo timestamp về <b>10 FPS</b>, không phụ thuộc FPS camera</p></div>
+<div style="flex:1;background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px"><p style="font-size:24px;font-weight:600;color:#2a78d6">2 · LÀM SẠCH</p><p style="font-size:28px;line-height:1.4">Bỏ khớp độ tin cậy thấp, nội suy chỗ trống ≤ 3 mẫu, giữ <b>mask</b> khớp thiếu</p></div>
+<div style="flex:1;background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px"><p style="font-size:24px;font-weight:600;color:#2a78d6">3 · CHUẨN HÓA</p><p style="font-size:28px;line-height:1.4">Quanh tâm hông, chia chiều dài thân → bất biến vị trí và tỉ lệ</p></div>
+<div style="flex:1;background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px"><p style="font-size:24px;font-weight:600;color:#2a78d6">4 · CỬA SỔ</p><p style="font-size:28px;line-height:1.4"><b>T = 20</b> mẫu (2 s), bước 3; mỗi frame <b>62 đặc trưng</b></p></div>
+</div>
+<p style="font-size:32px;line-height:1.4;width:1500px;color:#3c4752">Đặc trưng gồm tọa độ khớp, góc thân, độ hạ hông, vận tốc và tỉ lệ khung bao. Cửa sổ có dưới 60% frame hợp lệ → <b>UNKNOWN</b>, không bao giờ kết luận là ngã.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#5f6b76">5 · Phát hiện té ngã qua camera</p>
+<aside>Cùng một hàm tính đặc trưng được dùng cho huấn luyện offline và suy luận realtime. Ablation cho thấy chỉ dùng tọa độ làm F1 giảm từ 0,82 xuống 0,76.</aside>
+</section>

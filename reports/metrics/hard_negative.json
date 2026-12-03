@@ -1,0 +1,392 @@
+{
+ "model": "gru",
+ "feature_set": "all",
+ "seed": 42,
+ "preprocess": {
+  "fps": 10,
+  "window": 20,
+  "stride": 3,
+  "conf_thr": 0.3,
+  "max_gap": 3,
+  "min_valid_ratio": 0.6
+ },
+ "variants": {
+  "A_fallvision_only": {
+   "urfall_event": {
+    "tp": 27,
+    "fn": 3,
+    "fp": 29,
+    "tn": 11,
+    "precision": 0.48214285714285715,
+    "recall": 0.9,
+    "f1": 0.627906976744186,
+    "specificity": 0.275,
+    "fp_neg": 29,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 351.87057633973706,
+    "delay_n": 27,
+    "delay_mean_s": -0.023456790123456625,
+    "delay_median_s": -0.06666666666666643,
+    "delay_p95_s": 0.5233333333333337,
+    "f1_ci95": [
+     0.5000000000000001,
+     0.7368993135011442
+    ]
+   },
+   "urfall_evaluable": {
+    "tp": 27,
+    "fn": 0,
+    "fp": 29,
+    "tn": 11,
+    "precision": 0.48214285714285715,
+    "recall": 1.0,
+    "f1": 0.6506024096385542,
+    "specificity": 0.275,
+    "fp_neg": 29,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 351.87057633973706,
+    "delay_n": 27,
+    "delay_mean_s": -0.023456790123456625,
+    "delay_median_s": -0.06666666666666643,
+    "delay_p95_s": 0.5233333333333337
+   },
+   "fallvision_test": {
+    "precision": 0.9893617021276596,
+    "recall": 0.7265625,
+    "f1": 0.8378378378378378
+   },
+   "engines": [
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    },
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    },
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    },
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    },
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    }
+   ]
+  },
+  "A2_fallvision_only_urcal": {
+   "urfall_event": {
+    "tp": 27,
+    "fn": 3,
+    "fp": 14,
+    "tn": 26,
+    "precision": 0.6585365853658537,
+    "recall": 0.9,
+    "f1": 0.7605633802816902,
+    "specificity": 0.65,
+    "fp_neg": 14,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 169.86855409504548,
+    "delay_n": 27,
+    "delay_mean_s": 0.06543209876543224,
+    "delay_median_s": 0.03333333333333366,
+    "delay_p95_s": 0.5566666666666669,
+    "f1_ci95": [
+     0.6348809523809522,
+     0.8571428571428571
+    ]
+   },
+   "urfall_evaluable": {
+    "tp": 27,
+    "fn": 0,
+    "fp": 14,
+    "tn": 26,
+    "precision": 0.6585365853658537,
+    "recall": 1.0,
+    "f1": 0.7941176470588235,
+    "specificity": 0.65,
+    "fp_neg": 14,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 169.86855409504548,
+    "delay_n": 27,
+    "delay_mean_s": 0.06543209876543224,
+    "delay_median_s": 0.03333333333333366,
+    "delay_p95_s": 0.5566666666666669
+   },
+   "fallvision_test": {},
+   "engines": [
+    {
+     "threshold": 0.99,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.99,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.99,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.99,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.99,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    }
+   ]
+  },
+  "B_urfall_only": {
+   "urfall_event": {
+    "tp": 21,
+    "fn": 9,
+    "fp": 3,
+    "tn": 37,
+    "precision": 0.875,
+    "recall": 0.7,
+    "f1": 0.7777777777777777,
+    "specificity": 0.925,
+    "fp_neg": 3,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 36.40040444893832,
+    "delay_n": 21,
+    "delay_mean_s": 0.21269841269841291,
+    "delay_median_s": 0.20000000000000018,
+    "delay_p95_s": 0.5333333333333337,
+    "f1_ci95": [
+     0.6382978723404256,
+     0.888888888888889
+    ]
+   },
+   "urfall_evaluable": {
+    "tp": 21,
+    "fn": 6,
+    "fp": 3,
+    "tn": 37,
+    "precision": 0.875,
+    "recall": 0.7777777777777778,
+    "f1": 0.823529411764706,
+    "specificity": 0.925,
+    "fp_neg": 3,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 36.40040444893832,
+    "delay_n": 21,
+    "delay_mean_s": 0.21269841269841291,
+    "delay_median_s": 0.20000000000000018,
+    "delay_p95_s": 0.5333333333333337
+   },
+   "fallvision_test": {},
+   "engines": [
+    {
+     "threshold": 0.5,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.9,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.85,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.8,
+     "confirm_k": 2,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.6,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    }
+   ]
+  },
+  "C_fallvision_plus_urfall": {
+   "urfall_event": {
+    "tp": 25,
+    "fn": 5,
+    "fp": 27,
+    "tn": 13,
+    "precision": 0.4807692307692308,
+    "recall": 0.8333333333333334,
+    "f1": 0.6097560975609756,
+    "specificity": 0.325,
+    "fp_neg": 27,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 327.6036400404448,
+    "delay_n": 25,
+    "delay_mean_s": -0.0146666666666665,
+    "delay_median_s": 0.03333333333333366,
+    "delay_p95_s": 0.5266666666666668,
+    "f1_ci95": [
+     0.4787435137138621,
+     0.7252747252747254
+    ]
+   },
+   "urfall_evaluable": {
+    "tp": 25,
+    "fn": 2,
+    "fp": 27,
+    "tn": 13,
+    "precision": 0.4807692307692308,
+    "recall": 0.9259259259259259,
+    "f1": 0.6329113924050633,
+    "specificity": 0.325,
+    "fp_neg": 27,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 327.6036400404448,
+    "delay_n": 25,
+    "delay_mean_s": -0.0146666666666665,
+    "delay_median_s": 0.03333333333333366,
+    "delay_p95_s": 0.5266666666666668
+   },
+   "fallvision_test": {
+    "precision": 0.9552576135138418,
+    "recall": 0.73046875,
+    "f1": 0.8276910929675599
+   },
+   "engines": [
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    },
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    },
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    },
+    {
+     "threshold": 0.1,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.1
+    },
+    {
+     "threshold": 0.2,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.2
+    }
+   ]
+  },
+  "C2_fallvision_plus_urfall_urcal": {
+   "urfall_event": {
+    "tp": 22,
+    "fn": 8,
+    "fp": 5,
+    "tn": 35,
+    "precision": 0.8148148148148148,
+    "recall": 0.7333333333333333,
+    "f1": 0.7719298245614035,
+    "specificity": 0.875,
+    "fp_neg": 5,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 60.66734074823053,
+    "delay_n": 22,
+    "delay_mean_s": 0.17727272727272736,
+    "delay_median_s": 0.15000000000000024,
+    "delay_p95_s": 0.5650000000000002,
+    "f1_ci95": [
+     0.6363636363636364,
+     0.875042808219178
+    ]
+   },
+   "urfall_evaluable": {
+    "tp": 22,
+    "fn": 5,
+    "fp": 5,
+    "tn": 35,
+    "precision": 0.8148148148148148,
+    "recall": 0.8148148148148148,
+    "f1": 0.8148148148148148,
+    "specificity": 0.875,
+    "fp_neg": 5,
+    "neg_hours": 0.08241666666666668,
+    "false_alarms_per_hour": 60.66734074823053,
+    "delay_n": 22,
+    "delay_mean_s": 0.17727272727272736,
+    "delay_median_s": 0.15000000000000024,
+    "delay_p95_s": 0.5650000000000002
+   },
+   "fallvision_test": {
+    "precision": 0.9963613224656411,
+    "recall": 0.58515625,
+    "f1": 0.7260578650595356
+   },
+   "engines": [
+    {
+     "threshold": 0.97,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.99,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.99,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.99,
+     "confirm_k": 2,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    },
+    {
+     "threshold": 0.99,
+     "confirm_k": 1,
+     "cooldown_s": 10,
+     "reset_threshold": 0.5
+    }
+   ]
+  }
+ }
+}

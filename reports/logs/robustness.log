@@ -1,0 +1,21 @@
+﻿{'tinh_huong': 'rtsp_khong_toi_duoc', 'trang_thai': 'SYSTEM_ERROR', 'loi': 'Không khởi động được nguồn: Không mở được nguồn video: rtsp://127.0.0.1:9/khongc', 'thong_bao_ws': 'SYSTEM_ERROR', 'su_kien_nga': 0, 'crash': 'không', 'thoi_gian_s': 11.4}
+{'tinh_huong': 'webcam_khong_ton_tai', 'trang_thai': 'SYSTEM_ERROR', 'loi': 'Không khởi động được nguồn: Không mở được nguồn video: 9', 'thong_bao_ws': 'SYSTEM_ERROR', 'su_kien_nga': 0, 'crash': 'không', 'thoi_gian_s': 6.1}
+{'tinh_huong': 'tep_codec_hong', 'trang_thai': 'SYSTEM_ERROR', 'loi': 'Không khởi động được nguồn: Không mở được nguồn video: C:\\Users\\Kain\\AppData\\Loc', 'thong_bao_ws': 'SYSTEM_ERROR', 'su_kien_nga': 0, 'crash': 'không', 'thoi_gian_s': 6.2}
+{'tinh_huong': 'video_ket_thuc', 'trang_thai': 'ENDED', 'loi': '', 'thong_bao_ws': 'ENDED,RUNNING,alert', 'su_kien_nga': 1, 'crash': 'không', 'thoi_gian_s': 25.0}
+{'dieu_kien': 'goc', 'preset': 'can_bang', 'nga_bat_duoc': '5/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.011, 'crash': 'không', 'thoi_gian_s': 28.6}
+{'dieu_kien': 'goc', 'preset': 'uu_tien_phat_hien', 'nga_bat_duoc': '5/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.011, 'crash': 'không', 'thoi_gian_s': 28.6}
+{'dieu_kien': 'thieu_sang', 'preset': 'can_bang', 'nga_bat_duoc': '3/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.0, 'crash': 'không', 'thoi_gian_s': 40.8}
+{'dieu_kien': 'thieu_sang', 'preset': 'uu_tien_phat_hien', 'nga_bat_duoc': '3/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.0, 'crash': 'không', 'thoi_gian_s': 40.8}
+{'dieu_kien': 'nghieng_15', 'preset': 'can_bang', 'nga_bat_duoc': '5/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.007, 'crash': 'không', 'thoi_gian_s': 29.2}
+{'dieu_kien': 'nghieng_15', 'preset': 'uu_tien_phat_hien', 'nga_bat_duoc': '5/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.007, 'crash': 'không', 'thoi_gian_s': 29.2}
+{'dieu_kien': 'nghieng_30', 'preset': 'can_bang', 'nga_bat_duoc': '4/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.0, 'crash': 'không', 'thoi_gian_s': 29.0}
+{'dieu_kien': 'nghieng_30', 'preset': 'uu_tien_phat_hien', 'nga_bat_duoc': '4/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.0, 'crash': 'không', 'thoi_gian_s': 29.0}
+{'dieu_kien': 'fps_dao_dong', 'preset': 'can_bang', 'nga_bat_duoc': '3/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.0, 'crash': 'không', 'thoi_gian_s': 23.7}
+{'dieu_kien': 'fps_dao_dong', 'preset': 'uu_tien_phat_hien', 'nga_bat_duoc': '3/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.0, 'crash': 'không', 'thoi_gian_s': 23.7}
+{'dieu_kien': 'ra_khoi_khung', 'preset': 'can_bang', 'nga_bat_duoc': '3/5', 'adl_bao_nham': '3/6', 'ty_le_frame_unknown': 0.005, 'crash': 'không', 'thoi_gian_s': 28.0}
+{'dieu_kien': 'ra_khoi_khung', 'preset': 'uu_tien_phat_hien', 'nga_bat_duoc': '3/5', 'adl_bao_nham': '3/6', 'ty_le_frame_unknown': 0.005, 'crash': 'không', 'thoi_gian_s': 28.0}
+{'dieu_kien': 'canh_tinh', 'preset': 'can_bang', 'nga_bat_duoc': '0/0', 'adl_bao_nham': '0/11', 'ty_le_frame_unknown': 0.0, 'crash': 'không', 'thoi_gian_s': 42.7}
+{'dieu_kien': 'canh_tinh', 'preset': 'uu_tien_phat_hien', 'nga_bat_duoc': '0/0', 'adl_bao_nham': '0/11', 'ty_le_frame_unknown': 0.0, 'crash': 'không', 'thoi_gian_s': 42.7}
+{'dieu_kien': 'hai_nguoi', 'preset': 'can_bang', 'nga_bat_duoc': '3/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.011, 'crash': 'không', 'thoi_gian_s': 32.3}
+{'dieu_kien': 'hai_nguoi', 'preset': 'uu_tien_phat_hien', 'nga_bat_duoc': '3/5', 'adl_bao_nham': '4/6', 'ty_le_frame_unknown': 0.011, 'crash': 'không', 'thoi_gian_s': 32.3}
+→ reports/metrics/robustness*.csv

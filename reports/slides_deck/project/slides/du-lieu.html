@@ -1,0 +1,25 @@
+<section id="du-lieu" data-transition="fade" style="background:#f7f6f2;color:#16202b;font-family:'Be Vietnam Pro', sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<h2 style="font-size:64px;font-weight:700;line-height:1.1">Hai bộ dữ liệu công khai</h2>
+<div style="display:flex;gap:32px">
+<div style="flex:1;background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:20px">
+<h3 style="font-size:40px;font-weight:700;color:#2a78d6">FallVision — huấn luyện chính</h3>
+<ul style="font-size:28px;line-height:1.45;display:flex;flex-direction:column;gap:8px">
+<li>5 603 clip sau làm sạch (2 884 ngã / 2 719 không ngã)</li>
+<li>Keypoint YOLOv7-pose có sẵn, chỉ có nhãn mức clip → huấn luyện MIL</li>
+<li>Bỏ 12 tệp rỗng, 223 bản sao, 26 clip quá ngắn</li>
+<li>63 clip "ngã nhưng gần như đứng yên" được gắn cờ rà soát</li>
+</ul>
+</div>
+<div style="flex:1;background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:20px">
+<h3 style="font-size:40px;font-weight:700;color:#eb6834">UR Fall — kiểm tra ngoài & hard-negative</h3>
+<ul style="font-size:28px;line-height:1.45;display:flex;flex-direction:column;gap:8px">
+<li>70 video (30 ngã / 40 sinh hoạt khó: cúi, quỳ, ngồi xổm, nằm)</li>
+<li>Pose trích bằng YOLO26n, giống hệt khi chạy thật</li>
+<li>Nhãn tác giả có mốc bắt đầu ngã và chạm sàn → đo được độ trễ</li>
+<li>Kiểm tra chéo nhãn bằng AI: khớp 11/11 nhãn clip</li>
+</ul>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#5f6b76">4 · Phát hiện té ngã qua camera</p>
+<aside>FallVision lớn nhưng clip ngắn (trung vị 3 giây), 12% clip ngắn hơn cửa sổ 2 giây. UR Fall nhỏ nhưng có các hoạt động dễ nhầm với ngã. Nhãn AI chỉ là kiểm tra chéo tham khảo, không phải nhãn người gán.</aside>
+</section>

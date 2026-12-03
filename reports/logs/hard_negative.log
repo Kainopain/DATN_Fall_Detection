@@ -1,0 +1,12 @@
+A xong (346s) θ=0.1 k=1
+fold 1/5 xong (293s)  θA2=0.99 θB=0.5 θC=0.1 θC2=0.97
+fold 2/5 xong (440s)  θA2=0.99 θB=0.9 θC=0.1 θC2=0.99
+fold 3/5 xong (260s)  θA2=0.99 θB=0.85 θC=0.1 θC2=0.99
+fold 4/5 xong (264s)  θA2=0.99 θB=0.8 θC=0.1 θC2=0.99
+fold 5/5 xong (394s)  θA2=0.99 θB=0.6 θC=0.2 θC2=0.99
+A_fallvision_only: UR Fall P 0.482 R 0.900 F1 0.628 FP 29 | FallVision test F1 0.838
+A2_fallvision_only_urcal: UR Fall P 0.659 R 0.900 F1 0.761 FP 14 | FallVision test F1 nan
+B_urfall_only: UR Fall P 0.875 R 0.700 F1 0.778 FP 3 | FallVision test F1 nan
+C_fallvision_plus_urfall: UR Fall P 0.481 R 0.833 F1 0.610 FP 27 | FallVision test F1 0.828
+C2_fallvision_plus_urfall_urcal: UR Fall P 0.815 R 0.733 F1 0.772 FP 5 | FallVision test F1 0.726
+→ reports/hard_negative.csv

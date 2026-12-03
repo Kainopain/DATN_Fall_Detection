@@ -1,0 +1,25 @@
+clip_id,quan_sat_thu_cong
+adl-18,Phòng khách thiếu sáng: người ngồi trên sofa ở xa; tại lúc cảnh báo không vẽ được skeleton (pose nhiễu/mất ~48% frame)
+adl-30,"Phòng ngủ: người quỳ/cúi sát sàn cạnh cửa — thân gập mạnh, hông hạ thấp"
+adl-33,"Văn phòng: người quỳ/ngồi xổm sát mép phải-dưới khung cạnh ghế, thân bị cắt một phần"
+fall-21,"Clip 1,8 s bắt đầu ngay trước khi ngã — ngắn hơn cửa sổ 2 s, không có window (giới hạn đánh giá offline)"
+fall-22,"Clip 1,8 s, onset 0,1 s — không có window; người nằm sát mép dưới"
+fall-26,"Clip 2,0 s chỉ có 1 window (p≈1,0) nhưng fold yêu cầu k=2 lượt xác nhận → không thể cảnh báo"
+adl-12,Phòng khách thiếu sáng: người cúi gập người về phía trước
+adl-32,Văn phòng: người quỳ chống hai tay xuống sàn cạnh ghế
+adl-35,Văn phòng: người chủ động nằm/bò xuống sàn cạnh ghế — tư thế cuối giống sau ngã
+adl-02,Phòng khách: người ngồi xổm/cúi nhặt đồ trên thảm
+adl-31,Văn phòng: người chống tay quỳ sát sàn cạnh ghế
+fall-16,"Clip 1,8 s — không có window dù pose sau ngã vẫn bắt được"
+adl-14,Phòng tối: người ngồi xổm/khuỵu gối
+fall-18,"Clip 2,1 s chỉ có 1 window (p≈1,0) nhưng fold yêu cầu k=2 → không thể cảnh báo"
+adl-05,Phòng khách: người cúi gập người nhặt đồ cạnh giường
+adl-37,Phòng ngủ: người chủ động nằm xuống giường
+adl-38,Phòng ngủ: người khom/ngồi thấp sát sàn cạnh cửa ở mép dưới khung — chỉ phát hiện được phần chân
+adl-34,Văn phòng: người cúi/bò xuống sàn cạnh ghế ở mép phải-dưới khung
+adl-01,Phòng khách: người ngồi xổm gập người sâu (thân cuộn lại)
+fall-19,"Người nằm sát mép dưới, thân/đầu bị cắt — mất pose ngay tại impact → p tối đa thấp hơn θ của fold"
+fall-25,"Người nằm trên sàn, thân trên bị cắt ở mép dưới — mất pose tại impact → p tối đa thấp hơn θ"
+fall-29,"Người nằm sát mép dưới khung, bị cắt — p tối đa thấp hơn θ"
+fall-27,"Người nằm sấp sát mép dưới khung, chỉ thấy lưng/đầu — pose không bắt được tư thế nằm"
+adl-16,"Phòng tối: lúc cảnh báo người đứng cạnh tủ (skeleton thẳng đứng) — cửa sổ trước đó mất pose ~43% frame, pose nhiễu trong bóng tối kéo p lên"

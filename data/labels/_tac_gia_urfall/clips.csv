@@ -1,0 +1,12 @@
+clip_id,clip_label,fps,n_frames,source,reviewer,notes
+fall-05,FALL,30.0,151,urfall,_tac_gia_urfall,
+fall-17,FALL,30.0,95,urfall,_tac_gia_urfall,
+fall-24,FALL,30.0,60,urfall,_tac_gia_urfall,
+fall-26,FALL,30.0,61,urfall,_tac_gia_urfall,
+fall-28,FALL,30.0,66,urfall,_tac_gia_urfall,
+adl-02,NON_FALL,30.0,180,urfall,_tac_gia_urfall,
+adl-03,NON_FALL,30.0,180,urfall,_tac_gia_urfall,
+adl-09,NON_FALL,30.0,150,urfall,_tac_gia_urfall,
+adl-14,NON_FALL,30.0,235,urfall,_tac_gia_urfall,
+adl-34,NON_FALL,30.0,191,urfall,_tac_gia_urfall,
+adl-39,NON_FALL,30.0,270,urfall,_tac_gia_urfall,

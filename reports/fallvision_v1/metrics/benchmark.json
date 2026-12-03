@@ -1,0 +1,80 @@
+{
+ "machine": {
+  "cpu": "Intel64 Family 6 Model 79 Stepping 1, GenuineIntel",
+  "python": "3.10.11"
+ },
+ "pose_model": "models/pose/yolo26n-pose.pt",
+ "target_fps": 10.0,
+ "videos": [
+  {
+   "video": "fall-01.mkv",
+   "frames_processed": 54,
+   "throughput_fps": 21.33,
+   "pose_ms_mean": 44.8,
+   "total_ms_p95": 54.3,
+   "alerts_at_s": [
+    4.0
+   ]
+  },
+  {
+   "video": "fall-05.mkv",
+   "frames_processed": 51,
+   "throughput_fps": 21.4,
+   "pose_ms_mean": 45.0,
+   "total_ms_p95": 49.2,
+   "alerts_at_s": [
+    3.7
+   ]
+  },
+  {
+   "video": "fall-12.mkv",
+   "frames_processed": 37,
+   "throughput_fps": 20.61,
+   "pose_ms_mean": 46.9,
+   "total_ms_p95": 58.8,
+   "alerts_at_s": [
+    2.2
+   ]
+  },
+  {
+   "video": "adl-01.mkv",
+   "frames_processed": 50,
+   "throughput_fps": 21.41,
+   "pose_ms_mean": 44.9,
+   "total_ms_p95": 50.0,
+   "alerts_at_s": []
+  },
+  {
+   "video": "adl-20.mkv",
+   "frames_processed": 90,
+   "throughput_fps": 21.18,
+   "pose_ms_mean": 45.6,
+   "total_ms_p95": 51.5,
+   "alerts_at_s": []
+  },
+  {
+   "video": "adl-35.mkv",
+   "frames_processed": 94,
+   "throughput_fps": 21.24,
+   "pose_ms_mean": 45.5,
+   "total_ms_p95": 53.5,
+   "alerts_at_s": []
+  }
+ ],
+ "summary": {
+  "warmup_excluded": true,
+  "max_sustainable_fps": 21.59,
+  "pose_ms_mean": 45.4,
+  "pose_ms_median": 44.7,
+  "pose_ms_p95": 51.6,
+  "classifier_ms_mean": 2.59,
+  "frame_total_ms_mean": 46.3,
+  "frame_total_ms_median": 44.9,
+  "frame_total_ms_p95": 52.7
+ },
+ "classifier_torch_vs_onnx": {
+  "torch_ms": 2.2450785000000906,
+  "onnx_ms": 0.41726650000782683,
+  "max_abs_diff": 4.76837158203125e-07
+ }
+}

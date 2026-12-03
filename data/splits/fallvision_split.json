@@ -1,0 +1,26 @@
+{
+ "seed": 42,
+ "unit": "group",
+ "split": {
+  "f_mask_b_1": "train",
+  "f_mask_b_2": "val",
+  "f_mask_b_3": "train",
+  "f_mask_b_4": "train",
+  "f_mask_c_1": "train",
+  "f_mask_c_2": "train",
+  "f_mask_c_3": "train",
+  "f_mask_s_1": "train",
+  "f_mask_s_2": "train",
+  "f_mask_s_3": "test",
+  "nf_mask_b_1": "train",
+  "nf_mask_b_2": "val",
+  "nf_mask_b_3": "train",
+  "nf_mask_b_4": "train",
+  "nf_mask_c_1": "train",
+  "nf_mask_c_2": "train",
+  "nf_mask_c_3": "train",
+  "nf_mask_s_1": "test",
+  "nf_mask_s_2": "train",
+  "nf_mask_s_3": "train"
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "reviewers": [
+  "_claude_ai",
+  "_tac_gia_urfall"
+ ],
+ "tolerance_frames": 5,
+ "clips_labeled_by_both": 11,
+ "clip_label_agreement": 1.0,
+ "events_compared": 5,
+ "event_agreement_rate": 0.0,
+ "abs_diff_frames": {
+  "onset": {
+   "n": 5,
+   "mean": 8.2,
+   "median": 9.0,
+   "max": 11,
+   "pct_le_5": 0.2
+  },
+  "impact": {
+   "n": 5,
+   "mean": 10.6,
+   "median": 11.0,
+   "max": 12,
+   "pct_le_5": 0.0
+  },
+  "end": null
+ },
+ "n_to_review": 9,
+ "n_clips_pending": 5,
+ "n_consensus_clips": 6,
+ "only__claude_ai": [],
+ "only__tac_gia_urfall": [],
+ "clip_label_disagreements": [],
+ "event_count_mismatch": []
+}

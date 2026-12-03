@@ -1,0 +1,550 @@
+**TÀI LIỆU ĐỊNH HƯỚNG NGHIÊN CỨU  
+VÀ HƯỚNG DẪN TRIỂN KHAI ĐỒ ÁN**
+
+**NGHIÊN CỨU VÀ ỨNG DỤNG  
+MÔ HÌNH HỌC SÂU TRONG BÀI TOÁN  
+GIÁM SÁT VÀ CẢNH BÁO  
+HÀNH VI BẤT THƯỜNG  
+THEO THỜI GIAN THỰC**
+
+**HƯỚNG TRIỂN KHAI: PHÁT HIỆN TÉ NGÃ QUA CAMERA**
+
+Dữ liệu công khai • YOLO Pose • GRU/TCN • Cảnh báo sự kiện
+
+Tài liệu đề xuất kỹ thuật, kế hoạch thực nghiệm và hướng dẫn hiện thực
+
+**Cập nhật: tháng 11 năm 2026**
+
+**PHẦN 01 / HƯỚNG DẪN TRIỂN KHAI**
+
+# TÓM TẮT ĐỀ TÀI & KHUYẾN NGHỊ
+
+Một lộ trình thực dụng: có mô hình học sâu, đo được độ trễ và demo được webcam/video.
+
+**Bài toán cốt lõi.** Hệ thống nhận tín hiệu video liên tục, nhận diện người và tư thế, phân tích biến đổi chuyển động trong một cửa sổ thời gian; khi xuất hiện chuỗi chuyển động giống té ngã và được xác nhận, hệ thống phát cảnh báo và ghi nhận sự kiện.
+
+**Định nghĩa đầu ra.** Mỗi người theo dõi có trạng thái NORMAL, SUSPECT, ALERT hoặc COOLDOWN; sự kiện lưu camera, thời điểm, xác suất, ảnh/clip chứng cứ (nếu được phép) và trạng thái người quản trị đã xác nhận.
+
+## Phương án kỹ thuật được đề xuất
+
+| **Thành phần** | **Lựa chọn cho bản đồ án** | **Vì sao** |
+| --- | --- | --- |
+| Nguồn hình | Webcam / video MP4 / RTSP (mở rộng) | Dễ kiểm thử trên máy cá nhân, sau đó mới nâng lên IP camera. |
+| Nhận diện tư thế | YOLO Pose pretrained, 17 keypoint | Tận dụng chuyển giao học; ít cần gán nhãn vị trí khớp mới. |
+| Phân loại theo thời gian | GRU 2 lớp hoặc TCN; so sánh MLP/luật | Phân biệt quá trình ngã với hành vi nằm/ngồi tĩnh. |
+| Web demo | FastAPI + giao diện HTML/JS, SQLite | Chạy local gọn, có API và lưu lịch sử. |
+| Cảnh báo | Trạng thái + ngưỡng + cooldown | Giảm phát cảnh báo trùng và báo động giả. |
+
+## Khuyến nghị dữ liệu theo giai đoạn
+
+- Khởi động: UR Fall (70 chuỗi) để chạy trọn pipeline và kiểm tra xử lý video \[3\].
+- Huấn luyện trọng tâm: lấy mẫu có kiểm soát từ FallVision (video và CSV keypoint) \[1–2\].
+- Thử thách tổng quát hóa: dữ liệu SAFER-Activities có hành vi giống ngã, nhãn thời gian và tập tách theo người \[4–5\].
+
+**Lưu ý** Không tuyên bố độ chính xác/FPS thực tế trước khi chạy thí nghiệm. Các mốc nêu trong tài liệu là mục tiêu nghiệm thu đề xuất, không phải kết quả đã đo.
+
+**PHẦN 02 / HƯỚNG DẪN TRIỂN KHAI**
+
+# ĐẶT VẤN ĐỀ, MỤC TIÊU VÀ PHẠM VI
+
+Từ bài toán thị giác máy tính tới tình huống cảnh báo sự kiện có ý nghĩa.
+
+## 2.1. Vấn đề nghiên cứu
+
+Té ngã là sự kiện biến đổi tư thế nhanh, thường đi kèm dịch chuyển trọng tâm xuống thấp, rồi duy trì trạng thái nằm/ngã hoặc khó đứng dậy. Nhưng chỉ nhìn một khung hình thường không đủ: người chủ động nằm ngủ, ngồi xuống, cúi nhặt đồ hay tập thể dục cũng có thể tạo dáng tương tự. Vì vậy, “ngã” nên được xác định bằng diễn biến theo thời gian thay vì gán nhãn duy nhất cho từng ảnh.
+
+## 2.2. Mục tiêu tổng quát
+
+Xây dựng nguyên mẫu giám sát và phát hiện té ngã bằng camera RGB hoạt động gần thời gian thực, dựa trên học sâu; có cơ chế cảnh báo, lưu nhật ký và đánh giá đầy đủ trên video chưa thấy trong huấn luyện.
+
+## 2.3. Mục tiêu cụ thể
+
+1.  Khảo sát và chuẩn hóa ít nhất hai nguồn dữ liệu video có cả tình huống té ngã và sinh hoạt thường ngày; kiểm chứng giấy phép và nhãn của từng nguồn.
+2.  Xây dựng pipeline keypoint theo chuỗi; huấn luyện ít nhất một mô hình học sâu theo thời gian (GRU hoặc TCN) và một mô hình đối chứng.
+3.  Triển khai giao diện xem luồng hình, đánh dấu vùng người, hiện mức rủi ro; ghi nhận sự kiện và hỗ trợ xác nhận cảnh báo.
+4.  Đánh giá theo video/sự kiện và theo người chưa thấy; đo Recall, Precision, F1, số báo động giả/giờ và độ trễ cảnh báo.
+
+## 2.4. Giới hạn cần công bố
+
+- Dự kiến 1 camera trong MVP; đa camera, theo dõi nhiều người và SMS chỉ là hướng mở rộng.
+- Giám sát trong không gian được cho phép; không suy luận chẩn đoán y khoa hay khẳng định hệ thống thay thế nhân viên chăm sóc.
+- Té ngã mô phỏng trong dữ liệu nghiên cứu có thể khác té ngã ngoài đời; không thử nghiệm ngã nguy hiểm để lấy dữ liệu.
+
+**PHẦN 03 / HƯỚNG DẪN TRIỂN KHAI**
+
+# YÊU CẦU HỆ THỐNG & TIÊU CHÍ NGHIỆM THU
+
+Tách rõ tính năng phần mềm và chất lượng mô hình.
+
+## 3.1. Chức năng nghiệp vụ
+
+| **Mã** | **Chức năng** | **Đầu ra tối thiểu** |
+| --- | --- | --- |
+| F01 | Nhập webcam hoặc MP4; chọn cấu hình camera | Luồng hiển thị ổn định; thông báo nếu nguồn lỗi. |
+| F02 | Phát hiện người và trích 17 keypoint | Khung người và skeleton có confidence. |
+| F03 | Duy trì buffer theo từng người | Chuỗi thời gian liên tục, xử lý khung thiếu. |
+| F04 | Dự đoán fall/non-fall, có bộ lọc sự kiện | Xác suất và trạng thái cảnh báo. |
+| F05 | Cảnh báo trên web, có âm thanh tùy chọn | Thông báo không trùng lặp. |
+| F06 | Lưu/tra cứu/xác nhận sự kiện | Bản ghi timestamp, camera, mức độ, trạng thái. |
+| F07 | Chạy đánh giá offline trên tập test | Báo cáo metric + confusion matrix. |
+
+## 3.2. Yêu cầu phi chức năng và ngưỡng mục tiêu
+
+| **Chỉ tiêu** | **Mục tiêu đề xuất** | **Cách xác minh** |
+| --- | --- | --- |
+| Độ tin cậy | Recall fall ≥ 90%; Precision ≥ 85% (mốc mong muốn) | Đo trên tập kiểm thử, không dùng tập train. |
+| Cảnh báo giả | ≤ 1 cảnh báo giả/giờ thử nghiệm | Phát video không có ngã dài đủ thời lượng. |
+| Thời gian cảnh báo | Median ≤ 2 giây sau mốc impact được gán nhãn | Đồng bộ video và log. |
+| Thông lượng | ≥ 10 FPS xử lý trên cấu hình demo đã công bố | Đo FPS và độ trễ end-to-end. |
+| Vận hành | Không crash trong phiên demo 30 phút | Test ứng dụng với webcam/video. |
+
+**Lưu ý** Những mốc trên là mục tiêu ban đầu để điều chỉnh sau khi biết cấu hình máy và dữ liệu; không biến thành “kết quả nghiên cứu” nếu chưa đo. Với video không có nhãn impact, báo cáo độ trễ từ onset hoặc từ thời điểm kết thúc sự kiện và nêu rõ định nghĩa.
+
+**PHẦN 04 / HƯỚNG DẪN TRIỂN KHAI**
+
+# KHẢO SÁT DATASET PHÁT HIỆN TÉ NGÃ
+
+Ưu tiên nguồn gốc học thuật, có liên kết kiểm chứng và dữ liệu video thực.
+
+| **Dataset** | **Điểm mạnh đã xác minh** | **Giới hạn / cách dùng** |
+| --- | --- | --- |
+| FallVision (2025) \[1–2\] | 11.732 tệp video; 6.002 fall và 5.730 no-fall, bao gồm video gốc và phiên bản biểu diễn; CSV tọa độ 17 khớp. | Dễ nghiên cứu skeleton; cần kiểm tra cấu trúc và license ở bản ghi dữ liệu; tránh coi bản raw và masked của một cảnh là mẫu độc lập. |
+| UR Fall (URFD) \[3\] | 70 chuỗi: 30 té ngã, 40 ADL; RGB/depth và dữ liệu gia tốc; tải từng chuỗi. | Quy mô nhỏ; cần chuyển ảnh PNG thành video/chuỗi frame; dùng cho smoke test và external test. |
+| SAFER-Activities (2026) \[4–5\] | \>66 giờ video, 46 người; 5.406 tình huống ngã; nhãn start/end và skeleton; split theo người/góc nhìn. | Kho ~173 GB, yêu cầu đăng nhập/chấp thuận điều khoản trên Hugging Face; nên ưu tiên phần skeleton/splits. |
+| IKAR (2026) \[6\] | 278 video, 7 người, 4 nhóm kiểu ngã, bản nén 121,4 MB và CC BY 4.0. | Chỉ tập trung các kiểu té ngã; KHÔNG đủ để huấn luyện binary nếu không bổ sung âm tính. |
+| UP-Fall (2019) \[7,10\] | 17 người, 11 hoạt động, 3 lượt; camera, nhiều cảm biến, dữ liệu đồng bộ. | Toàn bộ dữ liệu lớn >850 GB theo bài báo; nên lấy theo subject/activity/trial. |
+
+## Tiêu chí chọn
+
+Ưu tiên theo thứ tự: có nhãn fall/ADL rõ, có chuỗi thời gian, đủ tình huống gây nhầm, có thông tin chủ thể/camera để chia tập đúng, điều khoản dùng cho nghiên cứu được phép, và tải một phần được. Không lấy ảnh đơn lẻ làm đại diện cho bài toán theo thời gian.
+
+**PHẦN 05 / HƯỚNG DẪN TRIỂN KHAI**
+
+# DATASET CHÍNH: FALLVISION
+
+Lựa chọn ưu tiên khi cần nhiều trường hợp té ngã và CSV keypoint đã trích xuất.
+
+## 5.1. Nguồn chính thức & mô tả
+
+Bài mô tả khoa học: “FallVision: A benchmark video dataset for fall detection”, Data in Brief (2025), DOI 10.1016/j.dib.2025.111440 \[1\]. Kho dữ liệu: Harvard Dataverse, DOI 10.7910/DVN/75QPKK \[2\]. Theo bài báo: 11.732 bản video (6.002 fall, 5.730 no-fall), số này tính cả các phiên bản raw và masked/landmark; không nên diễn giải thành 11.732 cảnh quay độc lập.
+
+Các trường hợp gồm ngã từ giường, từ ghế và từ tư thế đứng; dữ liệu được thu từ những người tình nguyện trẻ tuổi trong các bối cảnh khác nhau. CSV chứa tọa độ X/Y và độ tin cậy điểm khớp theo từng khung hình, hữu ích cho việc học chuỗi mà không phải trích pose lặp lại ở giai đoạn thí nghiệm \[1\].
+
+## 5.2. Cách ứng dụng trong đồ án
+
+1.  Chọn hai lớp cấp clip: FALL và NON_FALL; lưu thêm nhãn ngữ cảnh BED / CHAIR / STANDING để phân tích chi tiết.
+2.  Tạo danh sách clip gồm clip_id, source_id, participant_id (nếu có), scenario, file_video, file_keypoints, duration, fps, split.
+3.  Nếu có cặp raw/landmarked của cùng một cảnh: gộp dưới cùng group_id, chỉ dùng một dạng đầu vào ở từng thí nghiệm hoặc buộc hai dạng ở cùng một split.
+4.  Kiểm tra video/CSV đồng bộ số khung, thứ tự keypoint và mức confidence; không mặc định tất cả CSV có cùng schema trước khi đọc mẫu thực.
+
+## 5.3. Cảnh báo về nhãn sự kiện
+
+Nhãn FALL cấp clip chưa chắc chỉ rõ thời điểm bắt đầu ngã (onset) hoặc chạm đất (impact). Nếu muốn đo độ trễ phát hiện theo giây, nhóm cần gán nhãn bổ sung một tập test nhỏ, thống nhất quy tắc onset/impact ở trang 8. Không suy diễn thời điểm ngã từ tên thư mục.
+
+**Lưu ý** Truy cập trang Dataverse bằng trình duyệt nếu gặp xác minh JavaScript; tài liệu này xác minh đường dẫn và metadata qua bài báo, chưa xác minh thủ công từng tệp tải tại thời điểm lập hướng dẫn. Kiểm tra license trực tiếp tại bản ghi dataset trước khi tái phân phối.
+
+**PHẦN 06 / HƯỚNG DẪN TRIỂN KHAI**
+
+# DATASET BỔ TRỢ & LỘ TRÌNH LẤY MẪU
+
+Không bắt đầu bằng hàng trăm GB video; đi từ pipeline nhỏ tới đối chứng ngoài tập.
+
+## 6.1. UR Fall: nhanh nhất để chạy thử
+
+Trang tác giả \[3\] cung cấp từng tệp ZIP RGB (PNG theo frame), chiều sâu, đồng bộ và CSV cho 30 chuỗi ngã và 40 chuỗi hoạt động thường ngày. Có thể tải một nhóm nhỏ, ví dụ 10 chuỗi fall + 10 chuỗi ADL, dựng lại thành MP4, rồi test camera–pose–window–model–alert. Giấy phép chính thức CC BY-NC-SA 4.0, dùng học thuật phi thương mại; cần trích dẫn nguồn.
+
+## 6.2. SAFER: dùng để test mạnh hơn
+
+SAFER-Activities \[4–5\] được công bố tại ECCV 2026: video đa góc, 30 lớp hoạt động, nhãn thời gian, nhiều tình huống “nằm xuống”, “ngồi xuống” và có tệp skeleton/pose. Bộ đầy đủ rất lớn (~173 GB theo trang Hugging Face); lấy riêng cấu phần keypoints/annotation và official split nếu được cấp quyền. Cần đăng nhập và đồng ý điều kiện sử dụng; license CC BY-NC-SA 4.0.
+
+## 6.3. IKAR: nguồn nhỏ bổ sung đa dạng kiểu ngã
+
+IKAR (AGH University of Krakow) \[6\] có 278 video ngã trong 4 nhóm trip, slip, fainting, blackout; tập nén 121,4 MB và license CC BY 4.0. Vì thiếu lớp không ngã tương ứng nên chỉ dùng để đánh giá thêm recall trên kiểu ngã mới hoặc phối hợp với dữ liệu âm tính được gán nhãn rõ; không báo cáo accuracy binary từ IKAR riêng lẻ.
+
+## 6.4. Đề xuất quy mô từng mốc
+
+| **Mốc** | **Quy mô thao tác đề xuất** | **Tiêu chí chuyển mốc** |
+| --- | --- | --- |
+| Pilot | 20–40 chuỗi UR Fall, chạy offline | Tạo ra dự đoán, log và clip đầu ra. |
+| V1 Train | Ví dụ 300–600 cặp clip fall/non-fall từ FallVision (tùy khả năng tải) | Có split group rõ, baseline chạy hoàn chỉnh. |
+| V2 Hard-negative | Bổ sung 50–100 tình huống ngồi/nằm/cúi, lấy từ nguồn được phép | Kiểm soát giảm false alarm. |
+| External test | UR Fall còn lại/SAFER subset đã tách | Không tinh chỉnh ngưỡng trên test. |
+
+**PHẦN 07 / HƯỚNG DẪN TRIỂN KHAI**
+
+# HƯỚNG DẪN TẢI, KIỂM KÊ VÀ QUẢN LÝ DỮ LIỆU
+
+Tái lập được dữ liệu là điều kiện để kết quả nghiên cứu có giá trị.
+
+## 7.1. Các bước thao tác
+
+1.  Mở link nguồn trong phần Tài liệu tham khảo. Ghi phiên bản, DOI, giấy phép, thời điểm truy cập, tổng dung lượng và cách trích dẫn vào DATA_SOURCES.md.
+2.  Tải dữ liệu theo danh sách mẫu định trước; ưu tiên các lớp fall và no-fall cân bằng theo kịch bản; tuyệt đối không tải cả kho lớn khi chưa kiểm tra cấu trúc một mẫu.
+3.  Giữ nguyên dữ liệu gốc trong data/raw (chỉ đọc). Tách dữ liệu trung gian và kết quả cuối sang data/interim và data/processed.
+4.  Đọc metadata bằng ffprobe/OpenCV: fps, frame_count, width, height, duration; chạy script đối chiếu số khung với keypoint CSV, phát hiện tệp hỏng/trùng.
+5.  Lập manifest.csv: id, original_url, license, subject, scenario, label, duration_s, fps, sha256, split, notes. Ghi các giả định khi subject_id chưa được công bố.
+
+## 7.2. Kiểm soát chất lượng trước tiền xử lý
+
+| **Kiểm tra** | **Dấu hiệu lỗi** | **Cách xử lý** |
+| --- | --- | --- |
+| Đọc file | Codec lỗi, số khung = 0 | Bỏ hoặc giải mã lại; ghi log. |
+| Khớp nhãn | Video fall lại là đứng yên | Đánh dấu cần rà soát; không đoán. |
+| Trùng cảnh | Hai file raw/landmark của một hành động | Nhóm theo group_id, chống rò rỉ. |
+| Keypoint | Thiếu cột, sai thứ tự, confidence thấp | Định nghĩa mapper theo từng nguồn. |
+| Chủ thể | Không có ID người | Dùng group theo video/session và ghi hạn chế. |
+
+## 7.3. An toàn dữ liệu
+
+Video có hình người là dữ liệu có yếu tố riêng tư. Ưu tiên nghiên cứu trên clip đã công bố có điều khoản phù hợp; với video tự quay cần đồng ý tự nguyện, giới hạn truy cập và thời hạn lưu. Không tải lại dữ liệu có bản quyền lên kho công khai nếu giấy phép không cho phép.
+
+**PHẦN 08 / HƯỚNG DẪN TRIỂN KHAI**
+
+# ĐỊNH NGHĨA NHÃN, ONSET VÀ CẢNH GÂY NHẦM
+
+Một hệ thống tốt phải phân biệt ngã thực với hành vi có tư thế giống ngã.
+
+## 8.1. Bộ nhãn hai mức
+
+**Mức clip.** FALL nếu có ít nhất một sự kiện ngã đã được xác minh trong clip; NON_FALL nếu toàn clip không có sự kiện ngã; UNCERTAIN nếu nguồn/nhãn không rõ, loại khỏi train trước khi rà soát.
+
+**Mức thời gian (khuyến nghị cho test).** PRE_FALL (trước khi mất thăng bằng); FALLING (bắt đầu chuyển động mất kiểm soát); IMPACT/LANDED (tiếp đất hoặc kết thúc chuyển động rơi); POST_FALL (nằm/không thể đứng dậy); NORMAL. Không tự động dùng POST_FALL như nhãn chứng minh đã xảy ra ngã.
+
+## 8.2. Quy tắc gán nhãn thời gian
+
+1.  Hai người xem cùng video; đặt onset là khung đầu tiên thấy chuyển động mất cân bằng dẫn tới ngã, impact là khung đầu chạm nền/vật đỡ rõ ràng.
+2.  Nếu bị khuất camera, ghi unknown thay vì đoán. Lưu nhãn dạng CSV event_id, clip_id, onset_frame, impact_frame, end_frame, reviewer, notes.
+3.  Bất đồng vượt ví dụ 5 khung cần cùng xem lại; báo cáo tỷ lệ thống nhất. Dùng frame / FPS để đổi sang giây và lưu FPS gốc.
+
+## 8.3. Cảnh âm tính khó bắt buộc
+
+| **Cảnh không ngã** | **Vì sao hay nhầm** | **Đề xuất xử lý** |
+| --- | --- | --- |
+| Nằm lên giường / sàn có chủ đích | Tư thế cuối giống fall | Nhìn tốc độ và bối cảnh chuyển tiếp. |
+| Ngồi rất nhanh / đứng lên nhanh | Độ cao hông đổi đột ngột | Phân tích diễn biến trước và sau. |
+| Cúi nhặt đồ / quỳ / tập yoga | Thân nghiêng, điểm khớp bị che | Giữ ngữ cảnh chuỗi và confidence. |
+| Người bị che khuất / ra khỏi khung | Keypoint nhảy hoặc mất track | Thiết lập unknown, không báo chắc chắn. |
+
+**PHẦN 09 / HƯỚNG DẪN TRIỂN KHAI**
+
+# TIỀN XỬ LÝ & CHIA TẬP KHÔNG RÒ RỈ
+
+Đây thường là bước ảnh hưởng lớn hơn việc chọn mô hình phức tạp.
+
+## 9.1. Biến chuỗi video thành tensor
+
+1.  Đồng nhất fps phân tích (ví dụ 10–15 FPS) theo thời gian, không chỉ lấy mỗi N frame nếu fps nguồn khác nhau; giữ timestamp từng frame.
+2.  Chạy model pose trên từng khung hoặc đọc CSV keypoint được cung cấp; kiểm tra quy ước vị trí 17 khớp theo COCO \[8\].
+3.  Lọc điểm confidence quá thấp; nội suy các đoạn mất ngắn, tạo missing_mask; mất kéo dài thì bỏ window hoặc phân loại UNKNOWN.
+4.  Chuẩn hóa tọa độ theo độ rộng/cao người (bbox) hoặc theo hông/vai; ghi tốc độ hông, góc thân, tỷ lệ cao/rộng, tốc độ thay đổi chiều cao bbox.
+5.  Tạo cửa sổ T=20–30 mẫu ở 10–15 FPS, stride 3–5 mẫu; nhãn window dựa trên quy tắc onset/impact hoặc phần trăm thời gian FALLING.
+
+## 9.2. Không chia ngẫu nhiên theo frame/window
+
+Nếu các frame cùng một clip hoặc cùng người xuất hiện đồng thời ở train và test, kết quả sẽ bị lạc quan do mô hình nhớ bối cảnh. Quy trình chuẩn: phân nhóm theo subject_id (ưu tiên) hoặc session/video_group; chia train/val/test ở mức nhóm trước khi tạo cửa sổ; mọi phiên bản raw/landmark và hai góc của một sự kiện phải ở cùng split.
+
+| **Tập** | **Tỷ lệ gợi ý** | **Quy tắc** |
+| --- | --- | --- |
+| Train | 70% nhóm | Học trọng số; augment chỉ áp dụng ở train. |
+| Validation | 15% nhóm | Early stopping và chọn ngưỡng cảnh báo. |
+| Test | 15% nhóm | Khóa lại; dùng đúng một lần khi chốt kết quả. |
+
+**Lưu ý** Tỷ lệ chỉ là gợi ý; khi số chủ thể ít hãy dùng GroupKFold/Leave-One-Subject-Out. Đặt một “external test” từ dataset khác để đánh giá thay đổi camera, góc nhìn và người.
+
+**PHẦN 10 / HƯỚNG DẪN TRIỂN KHAI**
+
+# KIẾN TRÚC TỔNG THỂ HỆ THỐNG
+
+Thiết kế tách giai đoạn video, AI và ứng dụng để dễ kiểm thử độc lập.
+
+Hình 1. Kiến trúc đề xuất của pipeline nhận diện và cảnh báo té ngã.
+
+## 10.1. Các module chính
+
+| **Module** | **Trách nhiệm** | **Đầu vào → đầu ra** |
+| --- | --- | --- |
+| capture | Webcam/RTSP/video; timestamp; reconnect | Frame, camera_id → FramePacket |
+| pose | Tách người, 17 keypoint, confidence | FramePacket → PoseDetection |
+| tracker | Ánh xạ đối tượng qua frame, quản lý TTL | PoseDetection → track_id |
+| features | Chuẩn hóa, mask, chuỗi T mẫu | track history → tensor |
+| classifier | Chạy GRU/TCN, xác suất | Tensor → p(fall) |
+| event_engine | Xác thực, debounce, cooldown | p(fall) → FallEvent |
+| backend/UI | Lưu, hiển thị, xác nhận | Event → DB/WebSocket/Web |
+
+Thiết kế theo hàng đợi có giới hạn: bộ đọc camera có thể bỏ frame cũ khi xử lý chậm, nhưng không được gán nhầm timestamp; model phải dùng thời gian thật để ước lượng tốc độ. Với nhiều người, buffer và trạng thái cảnh báo phải gắn với track_id riêng.
+
+**PHẦN 11 / HƯỚNG DẪN TRIỂN KHAI**
+
+# POSE ESTIMATION & VECTOR ĐẶC TRƯNG
+
+Khác với phát hiện “người đang nằm”, giải pháp này mô hình hóa chuyển động ngã.
+
+## 11.1. Đầu vào từ YOLO Pose
+
+Model pose pretrained theo COCO dự đoán 17 điểm (mũi, mắt, tai, vai, khuỷu, cổ tay, hông, gối, mắt cá), kèm tọa độ và có thể có confidence. API Ultralytics trả result.keypoints.xy/xyn/data; kiểm tra dạng thực tế của phiên bản cài đặt \[8\]. Dùng checkpoint pose cỡ nhỏ để demo, tên model phải khớp bản release đang cài (ví dụ yolo26n-pose.pt nếu môi trường hỗ trợ).
+
+## 11.2. Đề xuất đặc trưng theo từng frame
+
+| **Nhóm** | **Cách tính** | **Ý nghĩa** |
+| --- | --- | --- |
+| Tọa độ khớp | 17 × (x_norm, y_norm) + confidence/mask | Dáng người và độ tin cậy. |
+| Tư thế thân | Góc giữa vai–hông và phương thẳng đứng | Thân người nghiêng/lật. |
+| Hình học bbox | height/width, chiều cao chuẩn hóa | Thay đổi từ đứng sang nằm. |
+| Động học | Δy(hip)/Δt, Δangle/Δt, Δheight/Δt | Nhịp chuyển động ngã nhanh. |
+| Ngữ cảnh | Mặt đất/ROI (tùy chọn), tracking quality | Hạn chế báo khi người ra khỏi hình. |
+
+## 11.3. Quy tắc chuẩn hóa
+
+Với bbox (x0,y0,w,h), điểm (x,y) có thể biến đổi thành ((x−x0)/w,(y−y0)/h), có chặn giá trị quá biên và tránh chia cho 0. Nếu dùng góc thân nên tính atan2 theo trục ảnh; nếu camera xoay, quy tắc này không đủ tin cậy. Giữ thành phần vị trí toàn cục (tỷ lệ độ cao khung hình) nếu cần nhận diện chuyển động đi xuống thật.
+
+## 11.4. Quản lý khớp thiếu
+
+Mỗi khớp có mask; nội suy tuyến tính đoạn ngắn ≤ 2–3 mẫu, không kéo dài quá giới hạn. Không gán giá trị 0 mà không có mask vì mô hình sẽ hiểu sai đây là góc ảnh; với người mất track, reset hoặc gắn cờ UNKNOWN.
+
+**PHẦN 12 / HƯỚNG DẪN TRIỂN KHAI**
+
+# CÁC MÔ HÌNH CẦN THỬ NGHIỆM
+
+Có baseline đủ mạnh để chứng minh đóng góp của học sâu theo thời gian.
+
+## 12.1. Ba mức đối chứng
+
+| **Mô hình** | **Thông tin sử dụng** | **Ưu / nhược** |
+| --- | --- | --- |
+| B0 – Luật hình học | Độ nghiêng thân + rơi độ cao hông + duy trì tư thế | Dễ giải thích, ít tài nguyên; nhiều false-positive. |
+| B1 – MLP / Random Forest | Thống kê mỗi window: mean/max/std vận tốc, góc, bbox | Nhanh, dễ train; mất thứ tự thời gian chi tiết. |
+| M1 – GRU | Tensor \[batch, T, D\], hidden size 64–128, 1–2 lớp | Có memory ngắn hạn; nhẹ cho đồ án. |
+| M2 – TCN (tùy chọn) | Các lớp Conv1D giãn cách, causal cho streaming | Song song tốt; cần đối chiếu độ trễ và kích thước. |
+
+## 12.2. Phương án học sâu chính: YOLO Pose + GRU
+
+YOLO Pose là bộ trích xuất đặc trưng tư thế có trọng số pretrained, còn GRU học quan hệ thời gian giữa các frame: đứng → mất thăng bằng → hông hạ nhanh → tư thế sau ngã. Đây là cấu trúc hai tầng, không cần huấn luyện lại YOLO Pose ngay ở vòng đầu.
+
+Kiến trúc minh họa: input D chiều/frame → Linear(D,64) + LayerNorm + ReLU → GRU(64,128, 2 lớp, dropout=0,2) → Linear(128,1) → sigmoid. Có thể dùng các mốc keypoint hiện diện và thống kê chuyển động. Kích thước D phụ thuộc pipeline feature chính thức, không cố định trước.
+
+## 12.3. Nâng cấp khi có thời gian
+
+- Thử TCN để giảm thời gian suy luận; tính cùng số tham số và cùng split để đối chiếu công bằng.
+- Thêm lớp “lying” hoặc “transition” nếu nhãn đủ tin cậy; cuối cùng quy về quyết định sự kiện fall/non-fall.
+- Nếu cảnh có nhiều người: thêm tracking (ví dụ BoT-SORT/ByteTrack) và đánh giá ID switch trước khi khẳng định đa đối tượng hoạt động ổn định.
+
+**PHẦN 13 / HƯỚNG DẪN TRIỂN KHAI**
+
+# QUY TRÌNH HUẤN LUYỆN & TỐI ƯU
+
+Tránh tối ưu mô hình trên dữ liệu test hoặc dùng nhầm mục tiêu chỉ số.
+
+## 13.1. Thiết lập thí nghiệm ban đầu
+
+| **Tham số** | **Giá trị khởi đầu (cần kiểm chứng)** | **Lý do** |
+| --- | --- | --- |
+| Tần số chuỗi | 10 FPS hoặc 15 FPS | Tối ưu số mẫu, vẫn giữ chuyển động. |
+| Cửa sổ | T=20 / 30 khung; stride 3 / 5 | So sánh độ trễ và chất lượng. |
+| Optimizer | AdamW, lr=1e-3; weight_decay=1e-4 | Phù hợp baseline mô hình nhỏ. |
+| Batch / Epoch | 32–64; tối đa 50–80 epoch | Early stopping, không lấy epoch tối đa làm kết quả. |
+| Loss | BCEWithLogitsLoss (pos_weight nếu lệch lớp) | Ổn định tính toán, xử lý chênh lệch lớp. |
+| Chọn checkpoint | F1 event/Recall ở mức FP cho phép trên val | Đúng mục tiêu cảnh báo thực tế. |
+
+## 13.2. Trình tự thực hiện
+
+1.  Khóa manifest, split và seed; kiểm tra class ratio ở cả train/val/test; tiêu chuẩn hóa feature bằng thống kê CHỈ lấy từ train.
+2.  Trích xuất pose một lần và cache; kiểm tra trực quan 20–30 frame/chủ đề, nhất là lúc ngã, ngồi, nằm.
+3.  Train B0 và B1 rồi train GRU; lưu config.yaml, checkpoint, scaler, label_map, thư viện và thời điểm chạy.
+4.  Theo dõi train/val loss, precision, recall, PR curve, confusion matrix; dùng early stopping và checkpoint tốt nhất trên validation.
+5.  Quét ngưỡng θ và số frame xác nhận k trên validation; đóng băng và đánh giá một lần trên held-out test.
+
+## 13.3. Tăng cường dữ liệu
+
+Dùng lật ngang có cập nhật trái/phải keypoint, jitter tọa độ nhỏ theo độ tin cậy, nhiễu/occlusion mô phỏng hợp lý; không augment kiểu đảo trật tự thời gian hoặc xoay toàn khung vô điều kiện làm mất ý nghĩa trọng lực.
+
+**PHẦN 14 / HƯỚNG DẪN TRIỂN KHAI**
+
+# ĐÁNH GIÁ KHOA HỌC & THIẾT KẾ THỰC NGHIỆM
+
+Đánh giá theo sự kiện quan trọng hơn accuracy từng frame.
+
+## 14.1. Phân biệt các cấp độ đánh giá
+
+**Cấp window.** Precision, Recall, F1 của dự đoán trong cửa sổ; chỉ là chỉ số hỗ trợ vì windows chồng lấn nhau.
+
+**Cấp sự kiện.** Một sự kiện té ngã thật tính TP khi tồn tại cảnh báo khớp trong cửa sổ thời gian được quy ước quanh onset/impact; ngã thật không có cảnh báo là FN; một cảnh báo không có sự kiện thật gần đó là FP. Định nghĩa tolerance trước khi nhìn kết quả.
+
+**Vận hành.** False alarms per hour = số cảnh báo giả / số giờ video âm tính. Detection delay = t_alert − t_impact (hoặc t_onset, ghi chính xác mốc); báo cáo mean, median, P95 và phân phối.
+
+## 14.2. Bộ chỉ số và công thức
+
+| **Chỉ số** | **Công thức** | **Ý nghĩa** |
+| --- | --- | --- |
+| Precision | TP / (TP + FP) | Cảnh báo phát ra có đáng tin hay không. |
+| Recall / Sensitivity | TP / (TP + FN) | Bao nhiêu sự kiện ngã đã được phát hiện. |
+| F1-score | 2PR / (P + R) | Cân bằng precision và recall. |
+| Specificity | TN / (TN + FP) | Khả năng không báo khi không ngã. |
+| False alarms/hour | FP_event / giờ quan sát âm tính | Chi phí vận hành của báo động giả. |
+| FPS / E2E latency | Số frame xử lý/giây; t_output−t_capture | Tốc độ thực tế chứ không chỉ tốc độ mạng. |
+
+## 14.3. Ma trận thử nghiệm
+
+Bắt buộc: (i) luật vs MLP vs GRU, (ii) chỉ tọa độ vs tọa độ+vận tốc, (iii) T=20 vs T=30, (iv) random clip split vs group/person split (chỉ để minh họa rò rỉ, không lấy random làm kết quả chính), (v) thí nghiệm external test. Có thể bổ sung ONNX để đo tốc độ.
+
+**Lưu ý** Nếu số mẫu nhỏ, báo thêm khoảng tin cậy bootstrap theo video/sự kiện và công bố số lượng FN, FP thực; đừng chỉ trình bày accuracy 98% trên tập test thiếu tính độc lập.
+
+**PHẦN 15 / HƯỚNG DẪN TRIỂN KHAI**
+
+# SUY LUẬN THỜI GIAN THỰC & MÁY TRẠNG THÁI
+
+Bộ lọc sự kiện là một phần thiết yếu, không chỉ là giao diện hiển thị kết quả.
+
+## 15.1. Luồng xử lý của mỗi camera
+
+1.  Khởi tạo video capture → đo timestamp → resize frame và inference pose; chọn đối tượng được theo dõi.
+2.  Cập nhật track, trích keypoint/feature và lưu rolling buffer đủ T frame. Thiếu T frame thì trả “đang quan sát”, không suy đoán.
+3.  Khi đủ T frame, suy luận theo mỗi stride, nhận xác suất p(fall); nếu confidence pose kém thì gắn UNKNOWN và giảm xác suất cảnh báo sai do nhiễu.
+4.  Chuyển trạng thái thông qua bộ luật xác nhận; tạo đúng một FallEvent khi vào ALERT, push WebSocket và ghi DB.
+5.  Đo fps xử lý, queue latency, pose latency, classifier latency, end-to-end latency; ưu tiên bỏ frame cũ khi quá tải hơn là dồn độ trễ.
+
+## 15.2. State machine chống báo liên tục
+
+Hình 2. Máy trạng thái để xác nhận sự kiện và hạn chế báo động lặp.
+
+Khởi tạo thử θ=0,75, xác nhận ≥3 lượt suy luận liên tiếp và cooldown=10 giây; đây chỉ là thông số cần hiệu chỉnh trên validation. Khi một track trở lại bình thường và sau cooldown, cho phép phát hiện một sự kiện mới.
+
+**PHẦN 16 / HƯỚNG DẪN TRIỂN KHAI**
+
+# CẢNH BÁO, QUYỀN RIÊNG TƯ & XỬ LÝ LỖI
+
+Thiết kế thông báo sao cho người vận hành hiểu được độ tin cậy và giới hạn.
+
+## 16.1. Mức độ cảnh báo
+
+| **Mức** | **Điều kiện minh họa** | **Hành động** |
+| --- | --- | --- |
+| INFO | Phát hiện người, độ tin cậy bình thường | Chỉ hiển thị không lưu clip. |
+| SUSPECT | p(fall) vượt ngưỡng nhưng chưa đủ xác nhận | Hiển thị vàng; chưa gửi tin nhắn. |
+| ALERT | Đủ ngưỡng xác nhận và không trong cooldown | Phát âm thanh trên web, tạo event. |
+| ACKNOWLEDGED | Người quản trị xác nhận đã xem | Lưu người xác nhận, thời gian, ghi chú. |
+
+## 16.2. Kênh thông báo & logic an toàn
+
+MVP chỉ cần thông báo giao diện, âm thanh và nhật ký. Telegram/email là tùy chọn và phải dùng cấu hình riêng để giữ token bí mật; giới hạn tần suất gửi theo event_id, không đính kèm video cá nhân nếu chưa có sự đồng ý. Cảnh báo mất kết nối hoặc camera bị che nên có trạng thái SYSTEM_ERROR riêng, tránh suy diễn là té ngã.
+
+## 16.3. Bảo vệ dữ liệu hình ảnh
+
+- Mặc định chỉ lưu metadata và ảnh thumbnail làm mờ khuôn mặt; clip sự kiện chỉ lưu khi người dùng bật tùy chọn.
+- Thiết lập thời hạn lưu ngắn (ví dụ 7 ngày), xóa tự động, tài khoản đăng nhập và phân quyền admin/viewer.
+- Không sử dụng video của người thật ở môi trường riêng tư mà chưa có quyền ghi hình hợp pháp; tuân thủ điều khoản của từng dataset.
+
+## 16.4. Các lỗi phải xử lý
+
+Nguồn RTSP bị đứt, FPS dao động, 2 người chồng lấn, person detector mất track, người đi ra khỏi khung, camera nghiêng, sáng yếu, cảnh tĩnh không có người, tệp codec hỏng. Với các tình huống này, hệ thống phải chuyển trạng thái rõ ràng và không tạo sự kiện ngã “tưởng tượng”.
+
+**PHẦN 17 / HƯỚNG DẪN TRIỂN KHAI**
+
+# THIẾT KẾ ỨNG DỤNG WEB, API VÀ CSDL
+
+Một bản demo tốt cần minh bạch về dữ liệu vào, kết quả và lịch sử cảnh báo.
+
+## 17.1. Kiến trúc triển khai local
+
+Gợi ý: Python 3.11+; OpenCV đọc camera, PyTorch + Ultralytics Pose, FastAPI điều phối REST/WebSocket, SQLite lưu sự kiện, HTML/CSS/JavaScript (hoặc React nếu nhóm có kinh nghiệm). Khởi đầu một tiến trình đọc video + inference, web phục vụ MJPEG hoặc ảnh JPEG định kỳ. Không bắt buộc Docker/GPU trong phiên bản đầu.
+
+## 17.2. Giao diện tối thiểu
+
+- Dashboard: khung camera lớn, nhãn trạng thái, FPS, độ trễ, số người theo dõi và xác suất fall có chú thích.
+- Camera settings: chọn webcam, file video, FPS mục tiêu, ngưỡng và thời gian xác nhận (admin).
+- Event history: thời gian, camera, mức độ, thumbnail, đã xác nhận/chưa; bộ lọc theo ngày/mức độ.
+- Evaluation: chọn tập test offline và xem confusion matrix, biểu đồ PR, chỉ số FP/hour, bảng case thất bại.
+
+## 17.3. Hợp đồng API tham khảo
+
+| **Endpoint** | **Phương thức** | **Chức năng** |
+| --- | --- | --- |
+| /api/health | GET | Trạng thái dịch vụ, model, camera. |
+| /api/cameras | GET / POST | Liệt kê và cấu hình nguồn video. |
+| /api/stream/{id} | GET | Luồng ảnh hoặc URL WebSocket. |
+| /api/events | GET | Lấy lịch sử sự kiện có phân trang. |
+| /api/events/{id}/ack | POST | Xác nhận cảnh báo. |
+| /ws/alerts | WebSocket | Push thông điệp sự kiện/trạng thái. |
+
+## 17.4. Bảng sự kiện
+
+fall_events(id, camera_id, track_id, detected_at, risk_score, onset_estimated_at, status, image_path, notes, acknowledged_at, acknowledged_by). Không lưu trực tiếp blob video vào SQLite; lưu đường dẫn trong thư mục bảo vệ và kiểm soát truy cập.
+
+**PHẦN 18 / HƯỚNG DẪN TRIỂN KHAI**
+
+# HƯỚNG DẪN THỰC HIỆN TỪNG BƯỚC
+
+Từ khởi tạo repo tới chạy được demo — theo thứ tự để dễ sửa lỗi.
+
+## 18.1. Cấu trúc thư mục đề xuất
+
+fall-detection/  
+data/{raw,interim,processed,splits}/  
+notebooks/{01_eda,02_pose_audit,03_results}.ipynb  
+src/{dataset,pose,features,models,training,inference,alerts}/  
+app/{main.py,api,static,templates}/  
+configs/{dataset.yaml,model.yaml,alerts.yaml}  
+models/{pose,gru,scaler}/  
+tests/{test_dataset,test_pipeline,test_alerts}.py  
+reports/{figures,metrics,experiments.csv}  
+requirements.txt README.md DATA_SOURCES.md
+
+## 18.2. Các lệnh ban đầu trên Windows PowerShell
+
+py -3.11 -m venv .venv  
+.\\.venv\\Scripts\\Activate.ps1  
+python -m pip install --upgrade pip  
+pip install ultralytics opencv-python torch torchvision  
+pip install numpy pandas scikit-learn matplotlib fastapi uvicorn  
+pip install sqlalchemy pydantic pillow pytest
+
+1.  Chạy kiểm tra YOLO Pose trên 1 ảnh/clip, in keypoint shape và trực quan hóa skeleton. Kiểm tra tên checkpoint thực tế trong bản Ultralytics đang cài \[8\].
+2.  Xây dựng script tạo manifest, kiểm tra video, trích pose, chuẩn hóa, tạo cửa sổ; viết unit test đầu vào/đầu ra trước khi train.
+3.  Chạy baseline luật → MLP → GRU; lưu trọng số + scaler; tạo batch inference trước khi mở webcam realtime.
+4.  Lắp EventEngine, kết nối FastAPI và kiểm thử từng loại cảnh; tối ưu FPS sau khi các kịch bản đã chạy đúng.
+
+**Lưu ý** Các lệnh là khung cài đặt tham khảo; chọn phiên bản PyTorch/driver CUDA phù hợp máy theo hướng dẫn chính thức, và cố định phiên bản thư viện sau khi chạy thành công.
+
+**PHẦN 19 / HƯỚNG DẪN TRIỂN KHAI**
+
+# TIẾN ĐỘ, RỦI RO, SẢN PHẨM & TÀI LIỆU
+
+Kế hoạch 12 tuần; có thể kéo dài tùy số lượng thành viên và khối lượng dataset.
+
+| **Tuần** | **Công việc trọng tâm** | **Bàn giao** |
+| --- | --- | --- |
+| 1–2 | Khảo sát, cấp phép, chọn 2–3 nguồn, lấy mẫu và làm EDA | Đề cương, data manifest, notebook thống kê. |
+| 3–4 | Trích pose, chuẩn hóa, gán nhãn onset cho test, chống leakage | Script ETL, schema nhãn, split cố định. |
+| 5–6 | Baseline luật, MLP, GRU; lưu model/scaler | Checkpoint, biểu đồ train/val. |
+| 7–8 | Ablation, tinh chỉnh ngưỡng, external test | Bảng chỉ số, FP/hour, error analysis. |
+| 9–10 | Tích hợp camera + FastAPI + event engine + web | Demo realtime và lịch sử sự kiện. |
+| 11–12 | Stress test, sửa lỗi, viết báo cáo và chuẩn bị video demo | Mã nguồn, README, report, slide, demo. |
+
+## Rủi ro chính & hướng giảm thiểu
+
+Khác biệt domain → split theo người và test chéo bộ dữ liệu; pose lỗi do góc quay → mask/confidence và đánh giá theo camera; thiếu nhãn onset → tự gán subset test; video nặng → cache keypoint/ưu tiên subset; báo động giả → hard-negative, ngưỡng, state machine; giới hạn máy → chọn checkpoint nhỏ, skip frame có timestamp, ONNX khi cần.
+
+## Tiêu chí bàn giao cuối cùng
+
+Repo chạy được theo README; danh sách nguồn/giấy phép; sơ đồ kiến trúc; notebook EDA; pipeline pose–GRU; model + scaler; demo MP4/webcam với cảnh fall và non-fall; bảng test theo sự kiện; ít nhất 10 tình huống thất bại được phân tích; hướng dẫn vận hành và giới hạn ứng dụng.
+
+## Tài liệu & liên kết dữ liệu (kiểm tra tháng 11/2026)
+
+\[1\] FallVision (bài báo, 2025): https://pmc.ncbi.nlm.nih.gov/articles/PMC11950752/
+
+\[2\] FallVision (dữ liệu): https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/75QPKK
+
+\[3\] UR Fall: https://fenix.ur.edu.pl/~mkepski/ds/uf.html
+
+\[4\] SAFER-Activities: https://safer-activities.github.io/
+
+\[5\] SAFER (Hugging Face): https://huggingface.co/datasets/SAFER-Activities/SAFER-Activities
+
+\[6\] IKAR: https://doi.org/10.58032/AGH/A1NZPE
+
+\[7\] UP-Fall (HAR-UP): https://sites.google.com/up.edu.mx/har-up/
+
+\[8\] Ultralytics YOLO Pose: https://docs.ultralytics.com/tasks/pose
+
+\[9\] Ultralytics license: https://www.ultralytics.com/license
+
+\[10\] UP-Fall (bài báo): https://pmc.ncbi.nlm.nih.gov/articles/PMC6539235/

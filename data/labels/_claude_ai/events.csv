@@ -1,0 +1,6 @@
+event_id,clip_id,onset_frame,impact_frame,end_frame,reviewer,notes
+fall-05_e1,fall-05,88,101,133,_claude_ai,
+fall-17_e1,fall-17,63,77,unknown,_claude_ai,"người trượt ra mép dưới khung, chỉ còn thấy chân"
+fall-24_e1,fall-24,19,31,47,_claude_ai,
+fall-26_e1,fall-26,24,33,47,_claude_ai,
+fall-28_e1,fall-28,37,45,58,_claude_ai,

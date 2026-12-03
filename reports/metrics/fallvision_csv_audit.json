@@ -1,0 +1,142 @@
+{
+ "files": 5864,
+ "unreadable_or_empty": [
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\f_mask_b_2\\f_mask_b_2_keypoints_csv\\B_N_337_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\f_mask_b_2\\f_mask_b_2_keypoints_csv\\B_N_342_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\f_mask_b_2\\f_mask_b_2_keypoints_csv\\B_N_345_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\f_mask_b_2\\f_mask_b_2_keypoints_csv\\B_N_348_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\f_mask_b_2\\f_mask_b_2_keypoints_csv\\B_N_349_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\f_mask_b_2\\f_mask_b_2_keypoints_csv\\B_N_351_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\nf_mask_b_1\\nf_mask_b_1_ketpoints_csv\\B_N_335_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\nf_mask_b_1\\nf_mask_b_1_ketpoints_csv\\B_N_338_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\nf_mask_b_1\\nf_mask_b_1_ketpoints_csv\\B_N_342_resized_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\nf_mask_b_4\\nf_mask_b_4_ketpoints_csv\\B_D_0054_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\nf_mask_b_4\\nf_mask_b_4_ketpoints_csv\\B_D_0055_keypoints.csv",
+   "rỗng"
+  ],
+  [
+   "C:\\Users\\Kain\\Desktop\\DATN_Fall_Detection\\data\\raw\\fallvision\\keypoints\\nf_mask_b_4\\nf_mask_b_4_ketpoints_csv\\B_D_0090_resized_keypoints.csv",
+   "rỗng"
+  ]
+ ],
+ "n_bad": 12,
+ "label_counts": {
+  "1": 3000,
+  "0": 2864
+ },
+ "column_sets": {
+  "Frame | Keypoint | X | Y | Confidence": 5864
+ },
+ "keypoint_names": {
+  "Nose": 5852,
+  "Left Eye": 5852,
+  "Right Eye": 5852,
+  "Left Ear": 5852,
+  "Right Ear": 5852,
+  "Left Shoulder": 5852,
+  "Right Shoulder": 5852,
+  "Left Elbow": 5852,
+  "Right Elbow": 5852,
+  "Left Wrist": 5852,
+  "Right Wrist": 5852,
+  "Left Hip": 5852,
+  "Right Hip": 5852,
+  "Left Knee": 5852,
+  "Right Knee": 5852,
+  "Left Ankle": 5852,
+  "Right Ankle": 5852
+ },
+ "rows_per_frame_hist": {
+  "17": 398180,
+  "34": 105883,
+  "51": 39736,
+  "68": 14290,
+  "85": 4782,
+  "102": 1872,
+  "119": 517,
+  "136": 173,
+  "153": 43,
+  "170": 1
+ },
+ "files_with_more_than_17_rows_in_a_frame": 3605,
+ "frames_present": {
+  "0": 1.0,
+  "5": 30.0,
+  "50": 90.0,
+  "95": 180.0,
+  "100": 660.0
+ },
+ "frame_span": {
+  "0": 1.0,
+  "5": 30.0,
+  "50": 90.0,
+  "95": 181.0,
+  "100": 660.0
+ },
+ "first_frame": {
+  "0": 1.0,
+  "5": 1.0,
+  "50": 1.0,
+  "95": 1.0,
+  "100": 135.0
+ },
+ "missing_frames_inside_span": {
+  "0": 0.0,
+  "5": 0.0,
+  "50": 0.0,
+  "95": 30.0,
+  "100": 164.0
+ },
+ "x_max": {
+  "0": 41.69398880004883,
+  "5": 289.89183502197267,
+  "50": 500.8783874511719,
+  "95": 644.0578979492187,
+  "100": 670.4268798828125
+ },
+ "y_max": {
+  "0": 77.80204772949219,
+  "5": 254.55492095947267,
+  "50": 376.35186767578125,
+  "95": 627.8439056396485,
+  "100": 659.517578125
+ },
+ "mean_conf": {
+  "0": 0.10052858828909363,
+  "5": 0.376604626374139,
+  "50": 0.7190727641447454,
+  "95": 0.9182024306312259,
+  "100": 0.9628820821788966
+ }
+}

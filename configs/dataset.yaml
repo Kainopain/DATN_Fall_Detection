@@ -1,0 +1,44 @@
+# Cấu hình dữ liệu và tiền xử lý (mục 7, 9 trong tài liệu định hướng)
+seed: 42
+
+preprocess:
+  fps: 10              # tần số phân tích chung (lấy mẫu theo timestamp)
+  window: 20           # T mẫu  (20 mẫu @10 FPS = 2 giây)
+  stride: 3            # mẫu
+  conf_thr: 0.3        # dưới ngưỡng → khớp thiếu
+  max_gap: 3           # nội suy tối đa 3 mẫu liên tiếp
+  min_valid_ratio: 0.6 # dưới mức này window = UNKNOWN
+
+labels:
+  # window FALL nếu chứa mốc impact và kết thúc không quá post_s giây sau impact
+  post_s: 1.5
+  # windows giao [onset, impact+post_s] mà không thỏa điều kiện trên → bỏ qua (-1)
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  cv_folds: 5          # GroupKFold khi ít nhóm (UR Fall-only)
+
+pose:
+  weights: models/pose/yolo26n-pose.pt
+  imgsz: 640
+  conf: 0.35
+  device: cpu
+  audit_every: 15      # lưu ảnh skeleton mỗi 15 frame để kiểm tra trực quan
+
+datasets:
+  urfall:
+    raw: data/raw/urfall
+    pose_cache: data/interim/urfall/pose
+    role: external_test   # khi có FallVision; nếu không → dùng CV theo chuỗi
+  fallvision:
+    raw: data/raw/fallvision
+    pose_cache: data/interim/fallvision/pose
+    # CSV là tọa độ PIXEL sau letterbox của YOLOv7-pose (giữ tỷ lệ khung, tối đa ≈ 640–670 px).
+    # Kích thước khung chỉ dùng khi lật ngang (đặc trưng bất biến tịnh tiến) → 640 là đủ.
+    assumed_frame_size: [640, 640]
+    # Bài báo: video "tối thiểu 30 FPS"; CSV không ghi FPS từng clip → giả định 30 (ghi hạn chế).
+    assumed_fps: 30
+    min_frames: 10
+    role: train

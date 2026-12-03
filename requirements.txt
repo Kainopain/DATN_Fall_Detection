@@ -1,0 +1,23 @@
+# Phiên bản đã chạy thành công (Windows 10, Python 3.11.9, CPU) — 06/11/2026
+# PyTorch CPU: pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+# (GPU: chọn bản CUDA phù hợp driver tại https://pytorch.org/get-started/locally/)
+torch==2.14.1
+torchvision==0.29.2
+ultralytics==8.4.202
+opencv-python==5.0.0.93
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.7.2
+matplotlib==3.10.9
+fastapi==0.162.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.3
+pillow==12.3.0
+PyYAML==6.0.3
+requests==2.34.2
+onnx==1.23.2
+onnxruntime==1.23.2
+pytest==9.2.0
+nbformat
+nbconvert
+ipykernel

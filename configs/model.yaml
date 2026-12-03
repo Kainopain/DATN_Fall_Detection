@@ -1,0 +1,36 @@
+# Cấu hình huấn luyện (mục 12, 13 tài liệu định hướng)
+model: gru            # gru | tcn
+feature_set: all      # all | coords | no_velocity
+
+gru:                  # Linear(D,64)+LayerNorm+ReLU → GRU(64,128, 2 lớp, dropout 0,2) → Linear(128,1)
+  proj_dim: 64
+  hidden: 128
+  layers: 2
+  dropout: 0.2        # 177 857 tham số với D = 62
+
+tcn:                  # mục 12.3: cùng số tham số với GRU để đối chiếu công bằng
+  channels: 84        # 176 065 tham số với D = 62 (lệch GRU −1,0%)
+  kernel: 3
+  dilations: [1, 2, 4, 8]
+  dropout: 0.2
+
+train:
+  optimizer: adamw
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  batch_size: 64
+  max_epochs: 60        # mục 13.1: tối đa 50–80 epoch, early stopping
+  patience: 10
+  # mục 13.1 "chọn checkpoint: F1 event … trên val": mỗi epoch quét θ×k trên toàn bộ clip val
+  checkpoint_metric: event_f1   # event_f1 | auprc
+  pos_weight: auto      # auto = n_neg / n_pos (giới hạn 10)
+  bag_loss_weight: 1.0  # MIL cho clip FALL chỉ có nhãn clip (FallVision)
+  augment:              # chỉ áp dụng ở train (mục 13.3)
+    hflip: 0.5          # lật ngang, đổi khớp trái/phải
+    coord_jitter: 0.02  # nhiễu tọa độ (đơn vị chiều dài thân)
+    occlusion: 0.3      # xác suất dùng bản che khuất (xóa nhóm khớp 0,3–1 s)
+
+threshold_search:
+  # mở rộng hai đầu: θ tối ưu từng chạm biên dưới (0,4 trên FallVision) và biên trên (0,9 khi hiệu chỉnh UR Fall)
+  thetas: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.97, 0.99]
+  confirm_k: [1, 2, 3, 4]

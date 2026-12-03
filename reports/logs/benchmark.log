@@ -1,0 +1,18 @@
+{'video': 'fall-01.mkv', 'frames_processed': 54, 'throughput_fps': 21.14, 'pose_ms_mean': 45.1, 'total_ms_p95': 51.0, 'alerts_at_s': [3.4]}
+{'video': 'fall-05.mkv', 'frames_processed': 51, 'throughput_fps': 21.62, 'pose_ms_mean': 44.6, 'total_ms_p95': 48.7, 'alerts_at_s': [3.4]}
+{'video': 'fall-12.mkv', 'frames_processed': 37, 'throughput_fps': 21.77, 'pose_ms_mean': 44.1, 'total_ms_p95': 48.2, 'alerts_at_s': [1.9]}
+{'video': 'adl-01.mkv', 'frames_processed': 50, 'throughput_fps': 21.5, 'pose_ms_mean': 44.6, 'total_ms_p95': 49.9, 'alerts_at_s': [4.0]}
+{'video': 'adl-20.mkv', 'frames_processed': 90, 'throughput_fps': 21.44, 'pose_ms_mean': 44.3, 'total_ms_p95': 48.7, 'alerts_at_s': []}
+{'video': 'adl-35.mkv', 'frames_processed': 94, 'throughput_fps': 21.57, 'pose_ms_mean': 44.3, 'total_ms_p95': 48.3, 'alerts_at_s': [3.4]}
+{
+ "warmup_excluded": true,
+ "max_sustainable_fps": 22.05,
+ "pose_ms_mean": 44.5,
+ "pose_ms_median": 44.2,
+ "pose_ms_p95": 45.8,
+ "classifier_ms_mean": 2.59,
+ "frame_total_ms_mean": 45.4,
+ "frame_total_ms_median": 44.4,
+ "frame_total_ms_p95": 48.7
+} {'torch_ms': 2.278680999952485, 'onnx_ms': 0.40061450003122445, 'max_abs_diff': 4.76837158203125e-07}
+→ reports\metrics\benchmark.json

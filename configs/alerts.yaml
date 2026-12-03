@@ -1,0 +1,44 @@
+# Cấu hình realtime + cảnh báo (mục 15, 16, 17)
+model_dir: models/gru/latest   # thư mục chứa model.pt, scaler.npz, config.json
+camera_id: cam0
+source: 0                       # 0 = webcam; hoặc đường dẫn MP4 / rtsp://... / droidcam:<IP điện thoại>
+rotate: 0                       # xoay khung hình 0/90/180/270° (điện thoại dựng dọc qua DroidCam: 90)
+target_fps: 10                  # tần số đưa vào pipeline (khớp preprocess.fps)
+max_width: 960                  # resize trước khi suy luận pose
+
+engine:
+  # Giá trị khởi đầu theo tài liệu; được ghi đè bằng ngưỡng chọn trên validation
+  # nếu model_dir/config.json có khóa "engine".
+  threshold: 0.75
+  confirm_k: 3
+  cooldown_s: 10
+  reset_threshold: 0.5
+
+tracker:
+  iou_thr: 0.25
+  ttl_s: 2.0
+  type: iou                     # iou | bytetrack | botsort — so sánh: reports/metrics/tracking_eval.csv
+
+privacy:
+  save_thumbnail: true
+  blur_faces: true
+  save_clip: false              # chỉ bật khi đã có sự đồng ý
+  clip_seconds: 6
+  retention_days: 7
+
+alerts:
+  sound: true
+  telegram:
+    enabled: false              # token đặt trong biến môi trường TELEGRAM_BOT_TOKEN
+    chat_id_env: TELEGRAM_CHAT_ID
+
+storage:
+  db: data/app/events.db
+  media_dir: data/app/media
+
+auth:
+  # Mật khẩu mặc định lấy từ biến môi trường; đổi ngay sau lần chạy đầu.
+  admin_password_env: FALL_ADMIN_PASSWORD
+  viewer_password_env: FALL_VIEWER_PASSWORD
+  default_admin_password: admin123
+  default_viewer_password: viewer123

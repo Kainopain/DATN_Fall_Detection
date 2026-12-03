@@ -1,0 +1,28 @@
+.venv/
+.venv310/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+# Dữ liệu có hình người / giấy phép không cho tái phân phối — KHÔNG đưa lên kho công khai
+data/raw/
+data/interim/
+data/processed/
+data/recordings/
+data/app/
+data/*.log
+data/*.err
+# Ảnh/video chứa khung hình người từ dataset hoặc camera
+**/pose_audit/
+reports/labeling_sheets/
+reports/demo/
+reports/_tmp_ui/
+**/08_failure_cases.png
+**/figures/ui/dashboard.png
+reports/*.log
+reports/*.err
+# Báo cáo Word gửi riêng
+reports/*.docx
+reports/*.pdf
+# checkpoint pose tải từ Ultralytics
+models/pose/*.pt

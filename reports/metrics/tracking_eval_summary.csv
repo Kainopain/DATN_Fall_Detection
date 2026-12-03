@@ -1,0 +1,7 @@
+so_nguoi,tracker,clip,id_thua_tb,id_thua_tong,phu_frame
+1,botsort,11,0.0,0,0.832
+1,bytetrack,11,0.273,3,0.81
+1,iou,11,0.0,0,0.836
+2,botsort,6,0.167,1,0.878
+2,bytetrack,6,0.167,1,0.872
+2,iou,6,0.5,3,0.883

@@ -1,0 +1,2 @@
+﻿[urfall] {'clips': 70, 'windows': 914, 'pos': 80, 'neg': 786, 'ignored': 48} | nhóm theo split {'train': 49, 'val': 10, 'test': 11} → data\processed\urfall_T20_s3_d.npz
+[fallvision] {'clips': 5603, 'windows': 31500, 'pos': 0, 'neg': 19248, 'ignored': 12252} | nhóm theo split {'train': 16, 'val': 2, 'test': 2} → data\processed\fallvision_T20_s3_d.npz

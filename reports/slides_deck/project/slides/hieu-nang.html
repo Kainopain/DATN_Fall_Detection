@@ -1,0 +1,15 @@
+<section id="hieu-nang" data-transition="fade" style="background:#f7f6f2;color:#16202b;font-family:'Be Vietnam Pro', sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<h2 style="font-size:64px;font-weight:700;line-height:1.1">Chạy thời gian thực trên CPU</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">
+<div style="background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:8px"><p style="font-size:96px;font-weight:700;color:#2a78d6;line-height:1.1">22 FPS</p><p style="font-size:28px">tối đa, cả pipeline (mục tiêu ≥ 10)</p></div>
+<div style="background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:8px"><p style="font-size:96px;font-weight:700;color:#2a78d6;line-height:1.1">44,5 ms</p><p style="font-size:28px">YOLO26n-pose mỗi frame</p></div>
+<div style="background:#ffffff;border:1px solid #e1ded6;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:8px"><p style="font-size:96px;font-weight:700;color:#2a78d6;line-height:1.1">2,3 ms</p><p style="font-size:28px">GRU mỗi cửa sổ (ONNX: 0,4 ms)</p></div>
+</div>
+<ul style="font-size:30px;line-height:1.5;display:flex;flex-direction:column;gap:8px;width:1600px">
+<li>Soak test 30 phút: không crash, bộ nhớ ổn định (412 → 416 MB), trễ end-to-end trung bình 60 ms</li>
+<li>Camera mất kết nối, webcam không tồn tại, tệp hỏng → SYSTEM_ERROR, không bị hiểu là ngã</li>
+<li>Cảnh không có người: 0/11 báo nhầm; thiếu sáng và mất frame làm recall giảm 5/5 → 3/5</li>
+</ul>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#5f6b76">13 · reports/metrics/benchmark.json · robustness.csv</p>
+<aside>Benchmark chạy đúng code của ứng dụng trên 6 video, đã loại frame khởi động. Pose chiếm gần hết thời gian; bộ phân loại GRU gần như không đáng kể.</aside>
+</section>

@@ -1,0 +1,44 @@
+Dữ liệu: mix — clip train/val/test = 4467/431/775
+  OOF fold 1/5: 435 clip
+  OOF fold 2/5: 1428 clip
+  OOF fold 3/5: 613 clip
+  OOF fold 4/5: 1003 clip
+  OOF fold 5/5: 1419 clip
+Ngưỡng chọn (OOF trên 59 clip UR Fall train+val): θ=0.97, k=2
+  ep   1 loss 0.4848 vloss 0.7064 AUPRC 0.8780 F1sk 0.7524 (θ=0.1 k=1)
+  ep   2 loss 0.2645 vloss 0.5338 AUPRC 0.9195 F1sk 0.7803 (θ=0.1 k=1)
+  ep   3 loss 0.2161 vloss 0.5843 AUPRC 0.9227 F1sk 0.7774 (θ=0.1 k=1)
+  ep   4 loss 0.2099 vloss 0.4920 AUPRC 0.9205 F1sk 0.7900 (θ=0.1 k=1)
+  ep   5 loss 0.1774 vloss 0.2949 AUPRC 0.9346 F1sk 0.7961 (θ=0.1 k=1)
+  ep   6 loss 0.1707 vloss 0.3677 AUPRC 0.9285 F1sk 0.7900 (θ=0.2 k=1)
+  ep   7 loss 0.1504 vloss 0.2930 AUPRC 0.9347 F1sk 0.7987 (θ=0.1 k=1)
+  ep   8 loss 0.1269 vloss 0.4239 AUPRC 0.9281 F1sk 0.7926 (θ=0.1 k=1)
+  ep   9 loss 0.1327 vloss 0.5746 AUPRC 0.9300 F1sk 0.7655 (θ=0.1 k=1)
+  ep  10 loss 0.1189 vloss 0.4563 AUPRC 0.9312 F1sk 0.7844 (θ=0.2 k=1)
+  ep  11 loss 0.1008 vloss 0.5276 AUPRC 0.9311 F1sk 0.7761 (θ=0.1 k=1)
+  ep  12 loss 0.0948 vloss 0.4198 AUPRC 0.9308 F1sk 0.7987 (θ=0.1 k=1)
+  ep  13 loss 0.1027 vloss 0.6004 AUPRC 0.9279 F1sk 0.7726 (θ=0.1 k=1)
+  ep  14 loss 0.0964 vloss 0.5304 AUPRC 0.9245 F1sk 0.7854 (θ=0.1 k=1)
+  ep  15 loss 0.0891 vloss 0.6439 AUPRC 0.9295 F1sk 0.7820 (θ=0.1 k=1)
+  ep  16 loss 0.0904 vloss 0.5643 AUPRC 0.9266 F1sk 0.7831 (θ=0.1 k=1)
+  ep  17 loss 0.0831 vloss 0.3702 AUPRC 0.9313 F1sk 0.8000 (θ=0.1 k=1)
+  ep  18 loss 0.0657 vloss 0.5296 AUPRC 0.9320 F1sk 0.7883 (θ=0.1 k=1)
+  ep  19 loss 0.0715 vloss 0.7098 AUPRC 0.9291 F1sk 0.7636 (θ=0.1 k=1)
+  ep  20 loss 0.0671 vloss 0.7080 AUPRC 0.9316 F1sk 0.7727 (θ=0.1 k=1)
+  ep  21 loss 0.0650 vloss 0.8456 AUPRC 0.9270 F1sk 0.7592 (θ=0.1 k=1)
+  ep  22 loss 0.0576 vloss 0.6190 AUPRC 0.9322 F1sk 0.7807 (θ=0.1 k=1)
+  ep  23 loss 0.0714 vloss 0.5096 AUPRC 0.9304 F1sk 0.7891 (θ=0.1 k=1)
+  ep  24 loss 0.0598 vloss 0.4308 AUPRC 0.9294 F1sk 0.7913 (θ=0.1 k=1)
+  ep  25 loss 0.0505 vloss 0.6148 AUPRC 0.9266 F1sk 0.7849 (θ=0.2 k=1)
+  ep  26 loss 0.0603 vloss 0.4586 AUPRC 0.9296 F1sk 0.7993 (θ=0.2 k=1)
+  ep  27 loss 0.0435 vloss 0.5230 AUPRC 0.9285 F1sk 0.7885 (θ=0.1 k=1)
+[dev_oof] event P=0.929 R=0.398 F1=0.558 FP=73 FA/h=27.157176810994912 delay_med=0.23333333333333361
+[dev_oof_degraded] event P=0.929 R=0.377 F1=0.536 FP=69 FA/h=25.669112328200672 delay_med=0.20000000000000018
+[val] event P=0.979 R=0.404 F1=0.571 FP=3 FA/h=27.52995156767779 delay_med=0.3333333333333335
+[test] event P=0.991 R=0.412 F1=0.582 FP=2 FA/h=7.1920887024273386 delay_med=0.2833333333333332
+[test_fallvision] event P=0.991 R=0.412 F1=0.582 FP=2 FA/h=7.491416085735102 delay_med=None
+[test_urfall] event P=1.000 R=0.400 F1=0.571 FP=0 FA/h=0.0 delay_med=0.2833333333333332
+[test_degraded] event P=0.995 R=0.389 F1=0.559 FP=1 FA/h=3.5960443512136693 delay_med=0.3999999999999999
+[test_fallvision_degraded] event P=0.995 R=0.391 F1=0.561 FP=1 FA/h=3.745708042867551 delay_med=None
+[test_urfall_degraded] event P=1.000 R=0.200 F1=0.333 FP=0 FA/h=0.0 delay_med=0.3999999999999999
+→ models\gru_exp\degrade_B_s42
