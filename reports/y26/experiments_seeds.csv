@@ -1,0 +1,2 @@
+name,n_seeds,seeds,ev_precision_mean,ev_precision_std,ev_recall_mean,ev_recall_std,ev_f1_mean,ev_f1_std,evx_f1_mean,evx_f1_std,evx_recall_mean,evx_recall_std,win_f1_mean,win_f1_std,win_auprc_mean,win_auprc_std,fp_mean,fp_std,clip_auprc_mean,clip_auprc_std,ext_precision_mean,ext_precision_std,ext_recall_mean,ext_recall_std,ext_f1_mean,ext_f1_std
+gru_all_T20,3,42 43 44,0.9153,0.0157,0.8418,0.0044,0.8769,0.0069,0.8795,0.0069,0.8465,0.0044,,,,,225.3333,46.3069,0.9227,0.0028,0.4577,0.0078,0.9,0.0,0.6068,0.0068

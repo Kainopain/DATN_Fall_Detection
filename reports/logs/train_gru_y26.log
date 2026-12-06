@@ -1,0 +1,49 @@
+﻿Dữ liệu: mix — clip train/val/test = 4467/431/774
+  OOF fold 1/5: 435 clip
+  OOF fold 2/5: 1428 clip
+  OOF fold 3/5: 613 clip
+  OOF fold 4/5: 1003 clip
+  OOF fold 5/5: 1419 clip
+Ngưỡng chọn (OOF trên 59 clip UR Fall train+val): θ=0.99, k=1
+  ep   1 loss 0.4692 vloss 0.8026 AUPRC 0.8785 F1sk 0.7745 (θ=0.1 k=1)
+  ep   2 loss 0.2611 vloss 0.6318 AUPRC 0.9084 F1sk 0.7890 (θ=0.1 k=1)
+  ep   3 loss 0.2152 vloss 0.7095 AUPRC 0.9055 F1sk 0.7839 (θ=0.1 k=1)
+  ep   4 loss 0.1760 vloss 0.7456 AUPRC 0.9040 F1sk 0.7896 (θ=0.1 k=1)
+  ep   5 loss 0.1589 vloss 0.5330 AUPRC 0.9198 F1sk 0.8000 (θ=0.3 k=1)
+  ep   6 loss 0.1319 vloss 0.5502 AUPRC 0.9210 F1sk 0.8052 (θ=0.2 k=1)
+  ep   7 loss 0.1250 vloss 0.6020 AUPRC 0.9257 F1sk 0.7819 (θ=0.1 k=1)
+  ep   8 loss 0.1200 vloss 0.6042 AUPRC 0.9232 F1sk 0.7907 (θ=0.1 k=1)
+  ep   9 loss 0.1104 vloss 0.5107 AUPRC 0.9226 F1sk 0.8000 (θ=0.1 k=1)
+  ep  10 loss 0.0906 vloss 0.5269 AUPRC 0.9279 F1sk 0.7980 (θ=0.2 k=1)
+  ep  11 loss 0.0865 vloss 0.8212 AUPRC 0.9198 F1sk 0.7797 (θ=0.1 k=1)
+  ep  12 loss 0.0786 vloss 0.5981 AUPRC 0.9304 F1sk 0.7861 (θ=0.1 k=1)
+  ep  13 loss 0.0708 vloss 0.5562 AUPRC 0.9254 F1sk 0.8007 (θ=0.2 k=1)
+  ep  14 loss 0.0711 vloss 0.4987 AUPRC 0.9317 F1sk 0.7934 (θ=0.1 k=1)
+  ep  15 loss 0.0655 vloss 0.7354 AUPRC 0.9270 F1sk 0.7765 (θ=0.1 k=1)
+  ep  16 loss 0.0582 vloss 0.4577 AUPRC 0.9316 F1sk 0.7961 (θ=0.1 k=1)
+.\.venv\Scripts\python.exe : C:\Users\Kain\Desktop\DATN_Fall_Detection\scripts\train.py:179: DeprecationWarning: You 
+are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter 
+has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. 
+For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+At line:1 char:348
++ ... _Detection; .\.venv\Scripts\python.exe scripts\train.py --data mix -- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\Kain\D...x_tutorial.html:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  torch.onnx.export(r.model, dummy, out / "model.onnx", input_names=["x"], output_names=["logit"],
+C:\Users\Kain\Desktop\DATN_Fall_Detection\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_op
+set9.py:4604: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with GRU 
+can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch 
+size of 1, or define the initial states (h0/c0) as inputs of the model. 
+  return _generic_rnn(
+[dev_oof] event P=0.949 R=0.655 F1=0.775 FP=85 FA/h=34.05603578342492 delay_med=0.10000000000000031
+[dev_oof_degraded] event P=0.956 R=0.593 F1=0.732 FP=65 FA/h=26.04285089320729 delay_med=0.10000000000000031
+[val] event P=0.953 R=0.538 F1=0.688 FP=9 FA/h=85.55515296486946 delay_med=3.3306690738754696e-16
+[test] event P=0.994 R=0.925 F1=0.958 FP=3 FA/h=11.360228121728738 delay_med=0.03333333333333366
+[test_fallvision] event P=0.998 R=0.924 F1=0.959 FP=1 FA/h=3.9530677108576637 delay_med=None
+[test_urfall] event P=0.714 R=1.000 F1=0.833 FP=2 FA/h=180.0 delay_med=0.03333333333333366
+[test_degraded] event P=0.994 R=0.892 F1=0.940 FP=3 FA/h=11.360228121728738 delay_med=0.03333333333333366
+[test_fallvision_degraded] event P=0.998 R=0.891 F1=0.941 FP=1 FA/h=3.9530677108576637 delay_med=None
+[test_urfall_degraded] event P=0.714 R=1.000 F1=0.833 FP=2 FA/h=180.0 delay_med=0.03333333333333366
+→ models\gru\y26

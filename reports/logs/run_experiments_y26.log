@@ -1,0 +1,51 @@
+﻿Chế độ đánh giá: fallvision; seeds [42]
+   fold 1/5: θ=0.3 k=1 (52s)
+   fold 2/5: θ=0.2 k=1 (42s)
+   fold 3/5: θ=0.2 k=1 (52s)
+   fold 4/5: θ=0.1 k=1 (61s)
+   fold 5/5: θ=0.1 k=1 (60s)
+   external UR Fall: P 0.450 R 0.900 F1 0.600 FP 33 trễ -0.06666666666666643
+[rules_T20 s42] 357s  win F1 nan  event P/R/F1 0.7972/0.785/0.7911  FP 576
+   fold 1/5: θ=0.1 k=1 (7s)
+   fold 2/5: θ=0.7 k=1 (4s)
+   fold 3/5: θ=0.3 k=1 (6s)
+   fold 4/5: θ=0.1 k=1 (6s)
+   fold 5/5: θ=0.1 k=1 (6s)
+   external UR Fall: P 0.500 R 0.900 F1 0.643 FP 27 trễ -0.06666666666666643
+[mlp_T20 s42] 55s  win F1 nan  event P/R/F1 0.8868/0.8287/0.8568  FP 305
+   fold 1/5: θ=0.3 k=1 (6s)
+   fold 2/5: θ=0.5 k=1 (5s)
+   fold 3/5: θ=0.3 k=1 (6s)
+   fold 4/5: θ=0.2 k=1 (6s)
+   fold 5/5: θ=0.2 k=1 (6s)
+   external UR Fall: P 0.422 R 0.900 F1 0.574 FP 37 trễ -0.06666666666666643
+[rf_T20 s42] 53s  win F1 nan  event P/R/F1 0.8695/0.8526/0.861  FP 369
+   fold 1/5: θ=0.5 k=1 (143s)
+   fold 2/5: θ=0.85 k=1 (139s)
+   fold 3/5: θ=0.1 k=1 (202s)
+   fold 4/5: θ=0.1 k=1 (220s)
+   fold 5/5: θ=0.2 k=1 (395s)
+   external UR Fall: P 0.450 R 0.900 F1 0.600 FP 33 trễ -0.06666666666666643
+[gru_all_T20 s42] 1348s  win F1 nan  event P/R/F1 0.8975/0.8443/0.8701  FP 278
+   fold 1/5: θ=0.3 k=1 (150s)
+   fold 2/5: θ=0.85 k=1 (323s)
+   fold 3/5: θ=0.1 k=1 (257s)
+   fold 4/5: θ=0.1 k=1 (196s)
+   fold 5/5: θ=0.4 k=1 (282s)
+   external UR Fall: P 0.551 R 0.900 F1 0.684 FP 22 trễ 0.033333333333333215
+[gru_coords_T20 s42] 1456s  win F1 nan  event P/R/F1 0.8618/0.7743/0.8157  FP 358
+   fold 1/5: θ=0.3 k=1 (141s)
+   fold 2/5: θ=0.9 k=1 (324s)
+   fold 3/5: θ=0.5 k=1 (257s)
+   fold 4/5: θ=0.1 k=1 (173s)
+   fold 5/5: θ=0.4 k=1 (264s)
+   external UR Fall: P 0.450 R 0.900 F1 0.600 FP 33 trễ -0.06666666666666643
+[gru_novel_T20 s42] 1650s  win F1 nan  event P/R/F1 0.9158/0.8141/0.862  FP 216
+   fold 1/5: θ=0.4 k=1 (207s)
+   fold 2/5: θ=0.9 k=1 (328s)
+   fold 3/5: θ=0.1 k=1 (320s)
+   fold 4/5: θ=0.2 k=1 (296s)
+   fold 5/5: θ=0.2 k=1 (272s)
+   external UR Fall: P 0.500 R 0.900 F1 0.643 FP 27 trễ -0.06666666666666643
+[tcn_all_T20 s42] 1695s  win F1 nan  event P/R/F1 0.9065/0.8374/0.8706  FP 249
+→ reports\y26\experiments.csv

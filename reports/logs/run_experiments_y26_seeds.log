@@ -1,0 +1,17 @@
+﻿   fold 1/5: θ=0.4 k=1 (190s)
+   fold 2/5: θ=0.1 k=1 (184s)
+   fold 3/5: θ=0.97 k=1 (223s)
+   fold 4/5: θ=0.97 k=1 (311s)
+   fold 5/5: θ=0.1 k=1 (228s)
+   external UR Fall: P 0.458 R 0.900 F1 0.607 FP 32 trễ -0.06666666666666643
+[gru_all_T20 s43] 1413s  event P/R/F1 0.9273/0.8443/0.8838  FP 191
+   fold 1/5: θ=0.75 k=1 (242s)
+   fold 2/5: θ=0.85 k=1 (354s)
+   fold 3/5: θ=0.6 k=1 (300s)
+   fold 4/5: θ=0.1 k=1 (277s)
+   fold 5/5: θ=0.1 k=1 (376s)
+   external UR Fall: P 0.466 R 0.900 F1 0.614 FP 31 trễ -0.06666666666666643
+[gru_all_T20 s44] 1969s  event P/R/F1 0.921/0.8367/0.8768  FP 207
+             n_seeds  ev_f1_mean  ev_f1_std   fp_mean  ext_f1_mean
+name                                                              
+gru_all_T20        3      0.8769     0.0069  225.3333       0.6068

@@ -9,14 +9,14 @@ Pipeline: **YOLO26-Pose (17 keypoint, pretrained)** → tracker IoU → buffer c
 (10 FPS, cửa sổ 2 s) → **GRU** (hoặc TCN / MLP / luật để đối chứng) → **máy trạng thái**
 NORMAL → SUSPECT → ALERT → COOLDOWN → web FastAPI (dashboard, WebSocket, lịch sử SQLite, xác nhận).
 
-Dữ liệu: **FallVision** (5 603 clip keypoint, train chính) + **UR Fall** (70 chuỗi video: external test,
-hard-negative). Mô hình triển khai `models/gru/latest`: GRU train FallVision + UR Fall, ngưỡng hiệu chỉnh
-trên UR Fall (mốc V2 hard-negative). Bản thử chỉ dùng UR Fall: `models/gru/urfall_pilot`, `reports/urfall_only/`.
+Dữ liệu: **FallVision** (5 603 clip, train chính; pose trích lại bằng YOLO26 từ video gốc, đúng FPS thật) + **UR Fall**
+(70 chuỗi video: external test, hard-negative). Mô hình triển khai `models/gru/latest`: GRU train FallVision + UR Fall,
+ngưỡng hiệu chỉnh trên UR Fall (mốc V2 hard-negative). Bản cũ dùng keypoint YOLOv7: `models/gru/latest_yolov7_20261106`. Bản thử chỉ dùng UR Fall: `models/gru/urfall_pilot`, `reports/urfall_only/`.
 
 > **Giới hạn.** Không phải thiết bị y tế, không chẩn đoán, không thay thế người chăm sóc. MVP 1 camera.
 > Số liệu trong `reports/` đo trên dữ liệu công khai với té ngã **mô phỏng**.
-> - Test FallVision: precision 0,995, recall 0,71, F1 0,83.
-> - Test UR Fall (11 clip): bắt 5/5 ca ngã, báo nhầm 3/6 clip sinh hoạt (ngồi xổm, cúi).
+> - CV 5 fold FallVision (GRU): F1 0,87, recall 0,84. Test FallVision: precision 0,998, recall 0,92, F1 0,96.
+> - Test UR Fall (11 clip): bắt 5/5 ca ngã, báo nhầm 2/6 clip sinh hoạt (ngồi xổm, cúi); realtime 3/6.
 > - Tổng quát hóa giữa hai bộ dữ liệu còn kém. Xem `reports/REPORT.md`.
 >
 > Video demo có chú thích: `reports/demo/demo_urfall_test_can_bang.mp4`, gồm 11 clip UR Fall tập test (tạo bằng `python scripts/render_demo.py`).
@@ -156,6 +156,13 @@ python scripts/audit_fallvision_csv.py      # (tùy chọn) khảo sát định 
 python scripts/build_dataset.py ; python scripts/build_dataset.py --window 30
 python scripts/run_experiments.py           # có FallVision → CV 5 fold theo archive + external test UR Fall
 python scripts/train.py                     # (tùy chọn) model chỉ FallVision; bản triển khai dùng --data mix
+
+# Trích lại pose bằng YOLO26 từ video gốc (tải 20 tệp *_raw_*.rar vào data/raw/fallvision/videos_rar/, ~17 GB)
+python scripts/extract_pose_fallvision.py          # ~1,6 giờ CPU → data/interim/fallvision_y26/pose/
+python scripts/build_dataset.py --fv-pose y26 --suffix _y26
+python scripts/run_experiments.py --data-suffix _y26 --only gru_all_T20     # → reports/y26/
+python scripts/train.py --data mix --calibrate-on urfall --data-suffix _y26 --out models/gru/y26
+python scripts/eval_realtime_urfall.py --model-dirs models/gru/latest models/gru/y26
 ```
 
 ## 4. Cấu trúc thư mục

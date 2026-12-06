@@ -58,10 +58,11 @@ EXPERIMENTS = [
 
 REPORTS = ROOT / "reports"
 METRICS = REPORTS / "metrics"
+DATA_SUFFIX = ""  # --data-suffix: đọc <dataset>_T<T>_s<stride><suffix>.npz, ghi ra reports/<suffix>/
 
 
 def ds_path(name: str, T: int, stride: int) -> Path:
-    return ROOT / "data" / "processed" / f"{name}_T{T}_s{stride}.npz"
+    return ROOT / "data" / "processed" / f"{name}_T{T}_s{stride}{DATA_SUFFIX}.npz"
 
 
 def fit_predict(kind, ws, tr, va, fs, mcfg, min_valid, seed, idx_over=None):
@@ -344,7 +345,15 @@ def main() -> None:
     ap.add_argument("--extra-seeds", action="store_true",
                     help="chỉ chạy thêm seed: KHÔNG ghi đè hàng chính/chi tiết; gộp với hàng seed gốc "
                          "đã có trong reports/experiments.csv khi tính mean/std")
+    ap.add_argument("--data-suffix", default="",
+                    help="vd _y26 (pose YOLO26): đọc dữ liệu có hậu tố, ghi kết quả riêng vào reports/y26/")
     a = ap.parse_args()
+    if a.data_suffix:
+        global DATA_SUFFIX, REPORTS, METRICS
+        DATA_SUFFIX = a.data_suffix
+        REPORTS = ROOT / "reports" / a.data_suffix.strip("_")
+        METRICS = REPORTS / "metrics"
+        METRICS.mkdir(parents=True, exist_ok=True)
     dcfg, mcfg = load_yaml("dataset"), load_yaml("model")
     seeds = a.seeds or [dcfg["seed"]]
     if a.extra_seeds:

@@ -71,6 +71,37 @@ def fallvision_items(cfg: dict) -> list:
     return items
 
 
+FV_Y26_CACHE = "data/interim/fallvision_y26/pose"
+
+
+def fallvision_y26_items(cfg: dict) -> list:
+    """Pose YOLO26 trích lại từ video raw (scripts/extract_pose_fallvision.py).
+    Chỉ giữ clip có bản tương ứng trong cache YOLOv7 đã làm sạch (cùng bộ lọc rỗng/bản sao/quá ngắn),
+    và mang clip_id + nhóm (archive mask) của bản đó → dùng lại đúng split, nhãn đồng thuận, so sánh 1–1."""
+    old = {}
+    for p in sorted(resolve(cfg["datasets"]["fallvision"]["pose_cache"]).glob("*.npz")):
+        s = load_sequence(p)
+        old[s.seq_id] = s.meta
+    items, n_skip = [], 0
+    for p in sorted(resolve(FV_Y26_CACHE).glob("*.npz")):
+        seq = load_sequence(p)
+        mid = seq.meta.get("mask_clip_id")
+        om = old.get(mid)
+        if om is None or om.get("label", -1) not in (0, 1):
+            n_skip += 1
+            continue
+        if int(seq.meta["label"]) != int(om["label"]):
+            raise ValueError(f"{seq.seq_id}: nhãn khác bản mask {mid}")
+        seq.meta.update(raw_clip_id=seq.seq_id, relpath=om.get("relpath"), scenario=om["scenario"],
+                        archive_raw=seq.meta["archive"], archive=om["archive"])
+        seq.seq_id = mid
+        info = ClipInfo(mid, int(om["label"]), group=om["archive"], scenario=om["scenario"],
+                        source="fallvision", extra={"relpath": om.get("relpath"), "raw_clip_id": seq.meta["raw_clip_id"]})
+        items.append((seq, info))
+    print(f"[fallvision y26] {len(items)} clip khớp bản YOLOv7 đã làm sạch; bỏ {n_skip} clip không có bản tương ứng")
+    return items
+
+
 def apply_consensus_labels(items: list, consensus: dict) -> list:
     """Ưu tiên nhãn tự gán đã thống nhất (mục 8): đổi nhãn clip + onset/impact;
     UNCERTAIN → loại khỏi dữ liệu (không train/test trước khi rà soát)."""
@@ -143,7 +174,12 @@ def main() -> None:
     ap.add_argument("--suffix", default="",
                     help="ghi ra <dataset>_T<T>_s<stride><suffix>.npz, không ghi lại manifest/QC "
                          "(dựng bản mới khi bản cũ đang được tiến trình khác đọc)")
+    ap.add_argument("--fv-pose", default="yolov7", choices=["yolov7", "y26"],
+                    help="yolov7 = keypoint CSV của tác giả; y26 = pose YOLO26 trích lại từ video raw "
+                         "(bắt buộc kèm --suffix, vd _y26)")
     a = ap.parse_args()
+    if a.fv_pose == "y26" and not a.suffix:
+        ap.error("--fv-pose y26 cần --suffix (vd _y26) để không ghi đè dữ liệu YOLOv7")
     cfg = load_yaml("dataset")
     pre = dict(cfg["preprocess"])
     if a.window:
@@ -159,7 +195,8 @@ def main() -> None:
     consensus = load_consensus()
     for name, items_fn, url, lic in (
         ("urfall", urfall_items, urfall.URL, urfall.LICENSE),
-        ("fallvision", fallvision_items, fallvision.URL, fallvision.LICENSE),
+        ("fallvision", fallvision_y26_items if a.fv_pose == "y26" else fallvision_items,
+         fallvision.URL, fallvision.LICENSE),
     ):
         items = items_fn(cfg)
         if not items:

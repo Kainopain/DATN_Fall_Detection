@@ -1,0 +1,22 @@
+﻿20 archive · 6 tiến trình × 4 luồng · lấy mẫu 10 FPS
+[1/20] f_raw_b_1: 243 video, mới 243/243 ok, 3.5 phút · tổng 3.5 phút
+[2/20] f_raw_b_2: 355 video, mới 355/355 ok, 5.0 phút · tổng 8.4 phút
+[3/20] f_raw_b_3: 174 video, mới 162/162 ok, 2.6 phút · tổng 11.1 phút
+[4/20] f_raw_b_4: 215 video, mới 215/215 ok, 3.1 phút · tổng 14.1 phút
+[5/20] f_raw_c_1: 227 video, mới 227/227 ok, 4.9 phút · tổng 19.0 phút
+[6/20] f_raw_c_2: 514 video, mới 514/514 ok, 7.3 phút · tổng 26.3 phút
+[7/20] f_raw_c_3: 252 video, mới 252/252 ok, 4.4 phút · tổng 30.6 phút
+[8/20] f_raw_s_1: 243 video, mới 243/243 ok, 4.9 phút · tổng 35.5 phút
+[9/20] f_raw_s_2: 243 video, mới 243/243 ok, 3.2 phút · tổng 38.7 phút
+[10/20] f_raw_s_3: 535 video, mới 535/535 ok, 7.2 phút · tổng 45.9 phút
+[11/20] nf_raw_b_1: 373 video, mới 373/373 ok, 7.4 phút · tổng 53.3 phút
+[12/20] nf_raw_b_2: 108 video, mới 96/96 ok, 1.7 phút · tổng 55.0 phút
+[13/20] nf_raw_b_3: 202 video, mới 202/202 ok, 3.9 phút · tổng 58.8 phút
+[14/20] nf_raw_b_4: 213 video, mới 213/213 ok, 3.4 phút · tổng 62.2 phút
+[15/20] nf_raw_c_1: 250 video, mới 250/250 ok, 5.1 phút · tổng 67.4 phút
+[16/20] nf_raw_c_2: 219 video, mới 219/219 ok, 4.0 phút · tổng 71.3 phút
+[17/20] nf_raw_c_3: 490 video, mới 490/490 ok, 8.6 phút · tổng 79.9 phút
+[18/20] nf_raw_s_1: 274 video, mới 274/274 ok, 5.1 phút · tổng 85.1 phút
+[19/20] nf_raw_s_2: 223 video, mới 223/223 ok, 3.9 phút · tổng 89.0 phút
+[20/20] nf_raw_s_3: 513 video, mới 513/513 ok, 8.6 phút · tổng 97.6 phút
+Xong: 5842 clip mới trong 97.6 phút. Log: C:\Users\Kain\Desktop\DATN_Fall_Detection\reports\metrics\fallvision_y26_extract_log.csv

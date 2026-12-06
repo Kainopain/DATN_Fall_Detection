@@ -28,7 +28,7 @@ def _load(path: str) -> WindowSet:
 def available(model_dir: Path) -> dict:
     cfg = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
     pre = cfg["preprocess"]
-    tag = f"T{pre['window']}_s{pre['stride']}"
+    tag = f"T{pre['window']}_s{pre['stride']}{cfg.get('data_suffix', '')}"
     out = {}
     for name in ("fallvision", "urfall"):
         if (ROOT / "data" / "processed" / f"{name}_{tag}.npz").exists():
@@ -56,7 +56,7 @@ def run(dataset: str, split: str = "test", threshold: Optional[float] = None, co
     md = resolve(model_dir or "models/gru/latest")
     cfg = json.loads((md / "config.json").read_text(encoding="utf-8"))
     pre = cfg["preprocess"]
-    path = ROOT / "data" / "processed" / f"{dataset}_T{pre['window']}_s{pre['stride']}.npz"
+    path = ROOT / "data" / "processed" / f"{dataset}_T{pre['window']}_s{pre['stride']}{cfg.get('data_suffix', '')}.npz"
     if not path.exists():
         raise FileNotFoundError(f"Chưa có dữ liệu {path.name} — chạy scripts/build_dataset.py")
     ws = _load(str(path))

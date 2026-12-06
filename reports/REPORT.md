@@ -1,6 +1,6 @@
 # Báo cáo kết quả thực nghiệm — Phát hiện té ngã qua camera
 
-*Lượt chạy cuối: 06/11/2026, chạy bằng `run_all.ps1` từ 11:38 đến 16:31.*
+*Lượt chạy cuối: 06/11/2026, chạy bằng `run_all.ps1` từ 11:38 đến 16:31. Cập nhật 04–06/12/2026: trích lại pose FallVision bằng YOLO26 từ video gốc (§3b) và thay mô hình triển khai (§5).*
 *Môi trường: Windows 10, CPU (không GPU), Python 3.11.9, PyTorch 2.14.1 CPU, Ultralytics 8.4.202.*
 
 Mọi số liệu được sinh tự động bởi `scripts/` và lưu trong `reports/`. Bản lưu trữ để đối chiếu, không dùng cho kết luận chính:
@@ -13,13 +13,13 @@ Mọi số liệu được sinh tự động bởi `scripts/` và lưu trong `re
 
 | Hạng mục | Kết quả |
 |---|---|
-| Dữ liệu | **FallVision** (train chính): 5 603 clip sau làm sạch (2 884 ngã / 2 719 không ngã). Keypoint YOLOv7-pose có sẵn, nhãn chỉ ở mức clip. **UR Fall**: 70 chuỗi (30 ngã / 40 ADL). Pose trích bằng YOLO26n, có nhãn onset/impact. |
+| Dữ liệu | **FallVision** (train chính): 5 603 clip sau làm sạch (2 884 ngã / 2 719 không ngã), nhãn chỉ ở mức clip. Pose ban đầu là keypoint YOLOv7 của tác giả; từ 12/2026 **trích lại bằng YOLO26n từ video gốc, đúng FPS thật** (§3b). **UR Fall**: 70 chuỗi (30 ngã / 40 ADL). Pose trích bằng YOLO26n, có nhãn onset/impact. |
 | Đánh giá chính | **FallVision**: GroupKFold 5 fold theo archive, mỗi clip được test đúng 1 lần. **External**: train trên FallVision, test 70 clip UR Fall, không tinh chỉnh. |
-| Học sâu so với baseline (F1 sự kiện, FallVision) | **GRU 0,82** [0,81–0,83] · TCN 0,81 · GRU bỏ vận tốc 0,81 · RF 0,80 · MLP 0,79 · luật 0,74. GRU có precision cao nhất (0,91) và ít báo nhầm nhất (218 FP so với 407 của RF). KTC của GRU **không chồng lấn** với RF và MLP. Lặp 3 seed: GRU 0,812 ± 0,008 ≈ TCN 0,811 ± 0,003 > MLP 0,797 > RF 0,791 > luật 0,741 (§3). |
+| Học sâu so với baseline (F1 sự kiện, FallVision) | **GRU 0,82** [0,81–0,83] · TCN 0,81 · GRU bỏ vận tốc 0,81 · RF 0,80 · MLP 0,79 · luật 0,74. GRU có precision cao nhất (0,91) và ít báo nhầm nhất (218 FP so với 407 của RF). KTC của GRU **không chồng lấn** với RF và MLP. Lặp 3 seed: GRU 0,812 ± 0,008 ≈ TCN 0,811 ± 0,003 > MLP 0,797 > RF 0,791 > luật 0,741 (§3). **Với pose YOLO26 (§3b): GRU 0,870, 3 seed 0,877 ± 0,007, recall 0,75 → 0,84**; mọi mô hình đều tăng 0,05–0,06 F1. |
 | Tổng quát hóa sang UR Fall | **Kém**. Mô hình T=20 train trên FallVision báo nhầm 29–36/40 clip ADL UR Fall (F1 0,58–0,63). |
 | V2 hard-negative | Gộp FallVision + UR Fall và **hiệu chỉnh θ trên UR Fall** (C2): F1 UR Fall 0,77, báo nhầm giảm từ 29 xuống 5/40 ADL, recall 0,73 (CV theo chuỗi UR Fall). |
-| Mô hình triển khai | GRU train trên FallVision + UR Fall, θ = 0,7, k = 1, chọn từ OOF UR Fall. **Test FallVision**: P 0,995 · R 0,71 · F1 0,83. **Test UR Fall**: bắt 5/5 ca ngã, báo nhầm 3/6 ADL. |
-| Tốc độ / ổn định | Pipeline thật đạt tối đa 22 FPS trên CPU (pose 44,5 ms, GRU 2,3 ms; ONNX 0,4 ms). Soak test 30 phút không crash. Mọi lỗi nguồn đều chuyển sang SYSTEM_ERROR, không crash. |
+| Mô hình triển khai | GRU train trên FallVision (pose YOLO26) + UR Fall, θ = 0,99, k = 1, chọn từ OOF UR Fall. **Test FallVision**: P 0,998 · R 0,92 · F1 0,96. **Test UR Fall**: bắt 5/5 ca ngã, báo nhầm 2/6 ADL (realtime 3/6). Bản cũ (pose YOLOv7): R 0,71 · F1 0,83, báo nhầm 3/6 (realtime 4/6). |
+| Tốc độ / ổn định | Pipeline thật đạt tối đa 22 FPS trên CPU (pose 44,5 ms, GRU 2,3 ms; ONNX 0,4 ms). Soak test 30 phút không crash (chạy lại với mô hình mới 06/12: ổn định 10 FPS, 0 báo nhầm). Mọi lỗi nguồn đều chuyển sang SYSTEM_ERROR, không crash. |
 
 **Kết luận trung thực**
 1. **Trên FallVision**, GRU tốt nhất cả về F1 lẫn số báo nhầm. Hơn RF/MLP có ý nghĩa thống kê (KTC 95% không chồng lấn), nhưng mức chênh nhỏ (≈ 0,02 F1).
@@ -27,7 +27,8 @@ Mọi số liệu được sinh tự động bởi `scripts/` và lưu trong `re
    - FallVision: clip không ngã phần lớn là đứng/ngồi yên, quay bằng điện thoại, keypoint YOLOv7.
    - UR Fall: ADL khó (cúi, quỳ, ngồi xổm, nằm xuống), quay bằng Kinect, pose YOLO26.
 3. Thêm hard-negative và hiệu chỉnh ngưỡng theo miền triển khai giúp giảm mạnh báo nhầm.
-4. Mục tiêu Recall ≥ 90% và ≤ 1 báo động giả/giờ **chưa đạt** (§9). Hướng khắc phục quan trọng nhất là thu dữ liệu từ chính môi trường triển khai (§11).
+4. **Dữ liệu đúng thời gian quan trọng hơn bộ trích pose.** Giả định "FallVision 30 FPS" sai với 27% clip, và CSV gốc bỏ các frame không có người, nên 466 clip (phần lớn là clip ngã) bị ngắn hơn cửa sổ 2 s. Trích lại từ video gốc sửa lỗi này và nâng recall CV 0,75 → 0,84. Trên các clip đánh giá được ở cả hai bản, YOLO26 **không** tốt hơn YOLOv7 (F1 GRU 0,893 so với 0,876).
+5. Mục tiêu Recall ≥ 90% (CV) và ≤ 1 báo động giả/giờ **chưa đạt** (§9). Hướng khắc phục quan trọng nhất là thu dữ liệu từ chính môi trường triển khai (§11).
 
 ## 2. Dữ liệu
 
@@ -39,7 +40,7 @@ Mọi số liệu được sinh tự động bởi `scripts/` và lưu trong `re
 - **Độ dài clip:** clip ngắn, trung vị 2,9 s với clip ngã và 3,8 s với clip không ngã. **672/5 603 clip (12%) ngắn hơn cửa sổ 2 s**, nên không tạo được window nào.
 - **Nhóm chống rò rỉ:** theo archive (20 nhóm; mỗi archive chỉ chứa một lớp và một bối cảnh).
 - **Split cố định ghép bối cảnh:** val là bối cảnh giường (ngã / không ngã), test là bối cảnh đứng (ngã / không ngã).
-- **FPS:** giả định 30 (bài báo ghi ≥ 30 FPS).
+- **FPS:** bản keypoint CSV giả định 30 (bài báo ghi ≥ 30 FPS). Đọc từ video gốc (12/2026) cho thấy giả định này **sai với 27% clip**: 1 062 clip ~24 FPS (có clip 15–20 FPS), 413 clip ~60 FPS, 92 clip ~120 FPS (§3b).
 - **Nhãn:** chỉ có ở mức clip, nên huấn luyện theo **MIL** (túi = các window của một clip ngã, lấy max-logit).
 - **QC chuyển động** (`reports/metrics/qc_flags.csv`): 63 clip FallVision **nhãn ngã nhưng gần như đứng yên** (hông hạ < 0,5 chiều dài thân và thân nghiêng < 30°) được gắn cờ `can_ra_soat` trong manifest. Các clip này vẫn được giữ lại, không tự sửa nhãn.
 
@@ -122,6 +123,50 @@ Thời gian suy luận mỗi window (CPU, batch 1): MLP 0,36 ms · GRU 2,6 ms ·
 5. **Rò rỉ dữ liệu** (UR Fall, GRU, `figures/06_leakage_split.png`): F1 window đạt **0,94** khi chia ngẫu nhiên theo window, so với **0,83** khi chia đúng theo chuỗi (CV 5 fold UR Fall, F1 sự kiện 0,76 [0,62–0,87]). Chia ngẫu nhiên thổi phồng kết quả.
 6. **Ngưỡng:** θ chọn trên FallVision thường thấp (0,1–0,4), vì xác suất của mô hình MIL không được hiệu chỉnh. Ngưỡng thấp là một nguyên nhân gây báo nhầm khi chuyển sang UR Fall (§4).
 
+## 3b. Trích lại pose FallVision bằng YOLO26 từ video gốc (04–05/12/2026) — `reports/y26/`
+
+**Lý do.** App và UR Fall dùng YOLO26n, còn FallVision dùng keypoint YOLOv7 của tác giả. Đây là việc còn treo ở §11.
+
+**Cách làm**
+- Tải 20 archive video **bản raw** (16,8 GB, MD5 khớp Dataverse). Không tải bản mask vì là cùng cảnh đã xử lý, không phải mẫu độc lập.
+- `scripts/extract_pose_fallvision.py`: giải nén từng archive → YOLO26n (CPU, 640) chạy trên lưới **10 FPS theo timestamp thật của video** → cache `data/interim/fallvision_y26/pose/` → xóa thư mục tạm. 5 866/5 866 clip thành công, 97,6 phút (6 tiến trình × 4 luồng). Log: `reports/metrics/fallvision_y26_extract_log.csv`.
+- `build_dataset.py --fv-pose y26 --suffix _y26`: chỉ giữ clip có bản tương ứng trong bộ YOLOv7 đã làm sạch (5 602/5 603), **giữ nguyên clip_id, nhóm archive và split** → so sánh 1–1.
+- `run_experiments.py --data-suffix _y26`: đúng ma trận T=20 của §3 (CV 5 fold theo archive, seed 42; GRU thêm seed 43, 44).
+
+**Phát hiện về dữ liệu gốc**
+- FPS thật: 4 299 clip ~30, **1 062 clip ~24 hoặc thấp hơn, 413 clip ~60, 92 clip ~120**. Với 27% clip, trục thời gian của bản CSV bị sai: clip 60/120 FPS bị kéo chậm 2–4 lần, clip 24 FPS bị nén.
+- CSV gốc bỏ các frame không có người, nên clip còn ngắn hơn nữa.
+- Hệ quả: số clip không tạo được window nào giảm **672 → 218**. 466 clip được "mở khóa" (412 clip ngã), độ dài trung bình 1,45 s → 2,24 s.
+
+**Kết quả (F1 sự kiện, CV 5 fold, seed 42)** — `reports/y26/experiments.csv`
+
+| Mô hình | F1 YOLOv7 | **F1 YOLO26** (KTC 95%) | P | R | FP | External UR Fall F1 (TP/FN/FP/TN) |
+|---|---|---|---|---|---|---|
+| B0 Luật | 0,74 | 0,79 [0,78–0,80] | 0,80 | 0,79 | 576 | 0,60 (27/3/33/7) |
+| B1 MLP | 0,79 | 0,86 [0,85–0,87] | 0,89 | 0,83 | 305 | 0,64 (27/3/27/13) |
+| B1 RF | 0,80 | 0,86 [0,85–0,87] | 0,87 | **0,85** | 369 | 0,57 (27/3/37/3) |
+| **M1 GRU** | 0,82 | **0,87** [0,86–0,88] | 0,90 | 0,84 | 278 | 0,60 (27/3/33/7) |
+| M2 TCN | 0,81 | **0,87** [0,86–0,88] | 0,91 | 0,84 | 249 | 0,64 (27/3/27/13) |
+| GRU chỉ tọa độ | 0,76 | 0,82 [0,81–0,83] | 0,86 | 0,77 | 358 | 0,68 (27/3/22/18) |
+| GRU bỏ vận tốc | 0,81 | 0,86 [0,85–0,87] | **0,92** | 0,81 | **216** | 0,60 (27/3/33/7) |
+
+- GRU 3 seed: **0,877 ± 0,007** (P 0,92 · R 0,84 · FP 225 ± 46), so với 0,812 ± 0,008 bản YOLOv7. KTC không chồng lấn.
+- Thứ hạng giữ nguyên: GRU ≈ TCN > RF ≈ MLP > luật.
+- Hình: `figures/12_yolo26_vs_yolov7.png` (`scripts/make_y26_figure.py`).
+- **External UR Fall không cải thiện** (GRU 0,60, báo nhầm 33/40 ADL). Khoảng cách miền vẫn còn; cần hard-negative + hiệu chỉnh θ (§4, §5).
+
+**Phân tích nguyên nhân (trung thực).** So trên **4 918 clip đánh giá được ở cả hai bản**:
+
+| Mô hình | YOLOv7 P / R / F1 | YOLO26 P / R / F1 |
+|---|---|---|
+| GRU | 0,91 / 0,88 / **0,893** | 0,89 / 0,87 / 0,876 |
+| TCN | 0,89 / 0,88 / 0,884 | 0,90 / 0,86 / 0,878 |
+| RF | 0,84 / 0,89 / 0,867 | 0,86 / 0,87 / 0,865 |
+| MLP | 0,87 / 0,85 / 0,863 | 0,88 / 0,85 / 0,864 |
+
+- Trên cùng tập clip, YOLO26n **ngang hoặc kém nhẹ** YOLOv7. Toàn bộ mức tăng đến từ **466 clip có độ dài/thời gian đúng** (GRU bắt thêm 309 ca ngã trong số này).
+- Kết luận: lợi ích chính là **sửa dữ liệu thời gian**, không phải bộ trích pose tốt hơn. Lợi ích phụ: train và chạy thật dùng **cùng một bộ trích pose**.
+
 ## 4. V2 hard-negative (mục 6.4) — `reports/hard_negative.csv`, `figures/09_hard_negative.png`
 
 Các biến thể được so trên **cùng 5 fold UR Fall theo chuỗi**: mỗi clip UR Fall được test đúng 1 lần, bởi một mô hình chưa thấy nó. Lưới θ đã mở rộng lên 0,95 / 0,97 / 0,99.
@@ -142,22 +187,30 @@ Các biến thể được so trên **cùng 5 fold UR Fall theo chuỗi**: mỗi
 
 ## 5. Mô hình triển khai (`models/gru/latest`)
 
-**Cấu hình**
-- GRU T=20 (177 857 tham số), train trên FallVision train (16 archive) + UR Fall train; số clip train/val/test = 4 467 / 431 / 775.
-- Checkpoint chọn theo F1 sự kiện trên val (epoch 15/25).
-- θ, k chọn bằng dự đoán out-of-fold (GroupKFold) trên **59 clip UR Fall train+val** (cách C2), chốt trước khi xem test.
-- Kết quả chọn: **θ = 0,7, k = 1**, OOF UR Fall P 0,70 / R 0,84 / F1 0,76. θ = 0,6 cho F1 bằng nhau; quy tắc hòa đã chốt trước là chọn θ cao hơn.
+**Từ 06/12/2026** mô hình triển khai là bản train trên pose YOLO26 (`models/gru/y26`, chép sang `latest`). Bản cũ (pose YOLOv7, 06/11/2026) lưu ở `models/gru/latest_yolov7_20261106`.
+
+**Cấu hình** — cùng quy trình với bản cũ, chỉ đổi dữ liệu FallVision
+- Lệnh: `train.py --data mix --calibrate-on urfall --data-suffix _y26`.
+- GRU T=20 (177 857 tham số), train trên FallVision train (16 archive) + UR Fall train; số clip train/val/test = 4 467 / 431 / 774.
+- Checkpoint chọn theo F1 sự kiện trên val (epoch 6).
+- θ, k chọn bằng OOF (GroupKFold) trên **clip UR Fall train+val** (cách C2), chốt trước khi xem test.
+- Kết quả chọn: **θ = 0,99, k = 1**, OOF UR Fall P 0,91 / R 0,84 / **F1 0,875** (bản cũ: 0,70 / 0,84 / 0,76 với θ 0,7). θ nằm ở **biên trên của lưới**; xác suất mô hình MIL không được hiệu chỉnh (§3 nhận định 6).
+- Điểm vận hành "ưu tiên phát hiện" (precision OOF ≥ 0,6): θ 0,97, k 1.
 
 | Tập | Clip | TP/FN/FP/TN | Precision | Recall | Specificity | F1 (KTC 95%) | Trễ sau impact |
 |---|---|---|---|---|---|---|---|
-| OOF dev (FallVision + UR Fall) | 4 898 | 1 671/726/232/2 269 | 0,88 | 0,70 | 0,91 | 0,78 [0,76–0,79] | trung vị 0,03 s |
-| Test FallVision (bối cảnh đứng) | 764 | 365/147/2/250 | **0,995** | 0,71 | 0,99 | **0,83** [0,80–0,86] | — (không có nhãn thời điểm) |
-| Test UR Fall | 11 | 5/0/3/3 | 0,63 | **1,00** | 0,50 | 0,77 [0,44–0,95] | trung vị 0,03 s · P95 0,53 s |
+| OOF dev (FallVision + UR Fall) | 4 898 | 1 570/827/85/2 416 | 0,95 | 0,66 | 0,97 | 0,78 [0,76–0,79] | trung vị 0,10 s |
+| Val | 431 | 184/158/9/80 | 0,95 | 0,54 | 0,90 | 0,69 [0,65–0,73] | — |
+| Test FallVision (bối cảnh đứng) | 763 | 473/39/1/250 | **0,998** | **0,92** | 1,00 | **0,96** [0,95–0,97] | — (không có nhãn thời điểm) |
+| Test UR Fall | 11 | 5/0/2/4 | 0,71 | **1,00** | 0,67 | 0,83 [0,50–1,00] | trung vị 0,03 s · P95 0,53 s |
 
-- Clip báo nhầm trên test UR Fall:
-  - adl-02: ngồi xổm, chống tay xuống thảm;
-  - adl-03: ngồi xổm, cúi người;
-  - adl-14: ngồi xổm trong phòng thiếu sáng.
+So với bản cũ: test FallVision R 0,71 → 0,92, F1 0,83 → 0,96; test UR Fall báo nhầm 3 → 2 clip; OOF dev F1 bằng nhau (0,78) nhưng FP giảm 232 → 85.
+
+**Lưu ý trung thực**
+- Test FallVision chỉ gồm 2 archive bối cảnh đứng. Trên val (bối cảnh giường) F1 **giảm** 0,77 → 0,69. Kết luận chung dựa trên CV ở §3b (0,82 → 0,87), không dựa trên test cố định.
+- Quyết định thay mô hình dựa trên quy trình đã chốt (OOF, CV) và kiểm thử realtime/soak (§7.2–7.3), không dựa trên con số test.
+
+- Clip báo nhầm trên test UR Fall (bản mới, offline): adl-03 (ngồi xổm, cúi người), adl-14 (ngồi xổm trong phòng thiếu sáng). adl-02 (ngồi xổm, chống tay) không còn bị báo nhầm.
 - Đây đều là tư thế hạ thấp người, giống pha cuối của một cú ngã.
 
 **Hai điểm vận hành** (`scripts/operating_points.py`, chọn được trong giao diện)
@@ -223,6 +276,7 @@ Phân tích 13 ca thất bại của cách C2 trên UR Fall (CV theo chuỗi, m�
 Video demo dùng pipeline realtime (`reports/demo/demo_urfall_test_*.mp4`). Trên 11 clip test UR Fall:
 - Bắt **5/5 ca ngã**, giống đánh giá offline.
 - Báo nhầm **4/6 ADL**: thêm adl-39 so với 3/6 khi đánh giá offline.
+- **Bản mới (pose YOLO26, θ 0,99)**, `scripts/eval_realtime_urfall.py` → `reports/metrics/realtime_urfall_compare.csv`: bắt **5/5**, báo nhầm **3/6** (adl-03, adl-14, adl-39). Offline 2/6; adl-39 vẫn là ca sát ngưỡng. Bản cũ chạy lại cùng script cho đúng 5/5 và 4/6 như trên.
 - adl-39 là ca sát ngưỡng: người chủ động quỳ rồi nằm sấp ở mép khung. Khác biệt đến từ việc pipeline realtime chạy pose trực tiếp trên frame (lấy mẫu 10 FPS theo thời gian thực, có tracker), còn đánh giá offline dùng pose đã trích sẵn.
 - Video demo được lưu lossless (FFV1), vì nén lại bằng mp4v có thể làm đảo quyết định ở các ca sát ngưỡng.
 
@@ -233,11 +287,17 @@ Video demo dùng pipeline realtime (`reports/demo/demo_urfall_test_*.mp4`). Trê
 - 17 796 frame, FPS 9,8–10,1 (giới hạn mục tiêu 10).
 - Độ trễ end-to-end trung bình 60 ms, tối đa 79 ms.
 - Bộ nhớ 412,6 → 415,6 MB, không rò rỉ. Không có lỗi.
-- Lượt này dùng trọng số cũ. Kiến trúc mô hình và đặc trưng không đổi khi thay trọng số, nên kết luận về ổn định vẫn áp dụng.
+- Lượt này dùng trọng số cũ (`reports/metrics/soak_test_20261105_yolov7.csv`).
+
+**Chạy lại với mô hình mới** (06/12/2026, θ 0,99, `reports/metrics/soak_test.csv`), cùng video `adl-35` (sinh hoạt, không ngã) lặp liên tục 30 phút:
+- 60/60 lần lấy mẫu đều RUNNING; 17 857 frame, FPS 9,9–10,1.
+- Độ trễ end-to-end trung bình 51 ms, tối đa 63 ms.
+- Bộ nhớ 505–522 MB, ổn định suốt 30 phút, không rò rỉ. Không có lỗi.
+- **Không phát sinh cảnh báo nào** trong 30 phút video sinh hoạt (0 báo nhầm). Đây chỉ là một clip lặp lại, chưa thay được việc đo báo động giả/giờ trên video sinh hoạt thật.
 
 ### 7.4 Kiểm thử lỗi và điều kiện khó (mục 16.4) — `reports/metrics/robustness*.csv`
 
-`scripts/robustness_test.py` chạy pipeline realtime thật. Mô hình là `latest`; hai preset trùng nhau (θ 0,7, k 1) nên cho cùng kết quả.
+`scripts/robustness_test.py` chạy pipeline realtime thật. Mô hình là `latest` **bản cũ (pose YOLOv7, θ 0,7)**, chưa chạy lại với bản mới; hai preset trùng nhau (θ 0,7, k 1) nên cho cùng kết quả.
 
 **Lỗi nguồn hình**
 
@@ -349,12 +409,12 @@ Tab "Đánh giá" (`/api/evaluation/run`) chạy lại mô hình đang dùng tr�
 
 | Chỉ tiêu | Mục tiêu | Đo được | Trạng thái |
 |---|---|---|---|
-| Recall fall | ≥ 90% | FallVision CV: GRU 0,75 (0,88 trên các clip đánh giá được). Triển khai: 0,71 (test FallVision; **0,96 trên clip đủ dài**, dev tương ứng 0,79); 5/5 ca (test UR Fall) | **Chưa đạt** trên FallVision. Phần lớn thiếu hụt do clip ngắn hơn cửa sổ (§7.4). |
-| Precision | ≥ 85% | FallVision CV: GRU 0,91. Triển khai: 0,995 (test FallVision); 0,63 (test UR Fall, 11 clip) | Đạt trên FallVision; **chưa đạt** trên UR Fall |
-| Báo động giả | ≤ 1/giờ | Test FallVision: 2 FP / 0,27 giờ âm tính ≈ 7,5/giờ. OOF dev: ≈ 86/giờ | **Chưa đạt**. Video âm tính là clip ngắn có kịch bản, chưa phải sinh hoạt thật. |
+| Recall fall | ≥ 90% | FallVision CV: GRU **0,84** với pose YOLO26 (trước đó 0,75). Triển khai: **0,92** (test FallVision, trước đó 0,71); OOF dev 0,66; 5/5 ca (test UR Fall) | **Đạt trên test cố định, chưa đạt theo CV** (0,84). Còn 218 clip ngắn hơn cửa sổ. |
+| Precision | ≥ 85% | FallVision CV: GRU 0,90. Triển khai: 0,998 (test FallVision); 0,71 (test UR Fall, 11 clip) | Đạt trên FallVision; **chưa đạt** trên UR Fall |
+| Báo động giả | ≤ 1/giờ | Test FallVision: 1 FP / 0,25 giờ âm tính ≈ 4/giờ (bản cũ 7,5). OOF dev: ≈ 34/giờ (bản cũ 86) | **Chưa đạt**. Video âm tính là clip ngắn có kịch bản, chưa phải sinh hoạt thật. |
 | Thời gian cảnh báo | trung vị ≤ 2 s sau impact | trung vị 0,03 s, P95 0,53 s (UR Fall, có nhãn impact) | **Đạt** |
 | Thông lượng | ≥ 10 FPS | tối đa 22 FPS trên CPU | **Đạt** |
-| Vận hành | 30 phút không crash | Đạt (§7.3); lỗi nguồn → SYSTEM_ERROR (§7.4) | **Đạt** |
+| Vận hành | 30 phút không crash | Đạt với cả mô hình cũ và mới (§7.3); lỗi nguồn → SYSTEM_ERROR (§7.4) | **Đạt** |
 
 ## 10. Quy trình — các điều chỉnh đã làm (minh bạch)
 
@@ -386,15 +446,20 @@ Tab "Đánh giá" (`/api/evaluation/run`) chạy lại mô hình đang dùng tr�
 **Thí nghiệm bổ sung (13/11/2026)**
 - Bước xác nhận sau ngã và điểm vận hành: quy tắc chốt trong `confirm_gate_protocol.md` trước khi có xác suất OOF. Kết luận: giữ cấu hình cũ (§7.4).
 
+**Trích lại pose FallVision bằng YOLO26 (04–06/12/2026)** (§3b, §5)
+- Phát hiện giả định 30 FPS sai với 27% clip; trích lại từ video gốc theo timestamp thật.
+- Giữ nguyên split, quy trình train, cách chọn θ/k. Ma trận CV chạy lại cho 7 thí nghiệm T=20 (chưa chạy lại T=30, stride 5, thí nghiệm rò rỉ).
+- Thay mô hình triển khai sau khi: (1) CV xác nhận cải thiện ở mọi mô hình, (2) realtime UR Fall không kém bản cũ, (3) soak test đạt. Test cố định đã được xem trước khi quyết định; quyết định không dựa vào nó.
+- Phân tích cho thấy mức tăng đến từ việc sửa độ dài/thời gian clip, không phải từ YOLO26 tốt hơn (§3b).
+
 ## 11. Giới hạn và hướng phát triển
 
 - **Khoảng cách miền** là hạn chế lớn nhất.
   - Ưu tiên quay ≥ 1 giờ video sinh hoạt và ngã mô phỏng an toàn tại môi trường triển khai (có sự đồng ý), dùng làm val/test.
   - Đo báo động giả/giờ trên video sinh hoạt thật.
-- **Thống nhất bộ trích pose.** FallVision dùng YOLOv7-pose, còn UR Fall và app dùng YOLO26n. Cần trích lại pose FallVision từ video gốc bằng YOLO26 (phải tải khoảng 50 GB video).
-- **FallVision thiếu thông tin.** Không có subject_id, FPS từng clip hay mốc thời gian ngã, nên:
+- **Thống nhất bộ trích pose:** đã làm (12/2026, §3b). Chưa thử bản YOLO26 lớn hơn (s/m), có thể cải thiện pose nhưng chậm hơn khi chạy thật.
+- **FallVision thiếu thông tin.** Không có subject_id hay mốc thời gian ngã (FPS đã đọc được từ video gốc), nên:
   - phải nhóm theo archive (cách thận trọng);
-  - FPS giả định 30;
   - phải huấn luyện MIL;
   - độ trễ chỉ đo được trên UR Fall.
 - **Dữ liệu bổ sung chưa có:**

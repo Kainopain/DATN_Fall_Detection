@@ -27,7 +27,7 @@ from src.training.common import FallClassifier, predict_proba  # noqa: E402
 
 def test_sets(cfg: dict) -> dict[str, tuple[WindowSet, np.ndarray]]:
     pre = cfg["preprocess"]
-    tag = f"T{pre['window']}_s{pre['stride']}"
+    tag = f"T{pre['window']}_s{pre['stride']}{cfg.get('data_suffix', '')}"
     out = {}
     for name in ("fallvision", "urfall"):
         p = ROOT / "data" / "processed" / f"{name}_{tag}.npz"

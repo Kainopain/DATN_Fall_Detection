@@ -166,7 +166,7 @@ def main() -> None:
         "model_kw": mcfg[model_name], "train": mcfg["train"], "preprocess": pre,
         "label_map": {"0": "NON_FALL", "1": "FALL"}, "engine": asdict(cfg),
         "engine_selection": f"OOF GroupKFold trên train+val (calibrate_on={a.calibrate_on})", "oof_grid": table,
-        "data": main_ds, "best_epoch": r.best_epoch, "n_params": r.n_params, "seed": dcfg["seed"],
+        "data": main_ds, "data_suffix": a.data_suffix, "best_epoch": r.best_epoch, "n_params": r.n_params, "seed": dcfg["seed"],
         "metrics": metrics, "created": dt.datetime.now().isoformat(timespec="seconds"),
         "env": {"python": platform.python_version(), "torch": torch.__version__,
                 "numpy": np.__version__, "sklearn": sklearn.__version__,
