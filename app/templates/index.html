@@ -207,7 +207,7 @@
         <label>Điểm vận hành (chọn từ dự đoán out-of-fold khi huấn luyện)
           <select id="sPreset"><option value="">— tự chỉnh —</option></select></label>
         <p id="sPresetDesc" class="muted small"></p>
-        <label>θ (ngưỡng xác suất) <input type="number" id="sTheta" step="0.05" min="0.05" max="0.95"></label>
+        <label>θ (ngưỡng xác suất) <input type="number" id="sTheta" step="0.01" min="0.01" max="0.99"></label>
         <label>k (số lượt xác nhận liên tiếp) <input type="number" id="sK" min="1" max="10"></label>
         <label>Cooldown (giây) <input type="number" id="sCool" min="0" max="120"></label>
         <label>FPS mục tiêu <input type="number" id="sFps" min="1" max="30"></label>
@@ -240,7 +240,7 @@
         <label>Tập dữ liệu <select id="eDataset"></select></label>
         <label>Split <select id="eSplit"></select></label>
         <label>Điểm vận hành <select id="ePreset"></select></label>
-        <label>θ (tùy chọn) <input id="eTheta" type="number" step="0.05" min="0.05" max="0.99" placeholder="theo preset"></label>
+        <label>θ (tùy chọn) <input id="eTheta" type="number" step="0.01" min="0.01" max="0.99" placeholder="theo preset"></label>
         <label>k <input id="eK" type="number" min="1" max="10" placeholder="theo preset"></label>
         <button id="eRun">Chạy đánh giá</button>
       </div>
@@ -259,7 +259,8 @@
     <div class="card">
       <h3>Bảng thí nghiệm (cross-validation theo nhóm)</h3>
       <div class="scroll"><table id="expTable" class="events"></table></div>
-      <p class="muted small">ev_*: FallVision CV 5 fold theo archive (cấp clip); evx_f1: chỉ clip đủ dài cho cửa sổ;
+      <p class="muted small">pose: YOLO26 = pose trích lại từ video gốc với FPS thật (đang dùng, reports/y26/); YOLOv7 = keypoint của tác giả, FPS giả định 30 (bản cũ).
+        ev_*: FallVision CV 5 fold theo archive (cấp clip); evx_f1: chỉ clip đủ dài cho cửa sổ;
         ext_*: train FallVision → test UR Fall (external, không tinh chỉnh); fvtest_f1: tập test cố định FallVision.
         Hàng “urfallcv”/“randomsplit” chạy trên UR Fall để minh họa rò rỉ dữ liệu, không phải kết quả chính.</p>
     </div>

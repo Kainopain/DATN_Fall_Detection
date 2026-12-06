@@ -23,9 +23,11 @@ _RUN_LOCK = threading.Lock()  # một lượt đánh giá tại một thời đi
 def evaluation(u: dict = Depends(current_user)) -> dict:
     rep = ROOT / "reports"
     rows = []
-    if (rep / "experiments.csv").exists():
-        with open(rep / "experiments.csv", encoding="utf-8") as f:
-            rows = list(csv.DictReader(f))
+    # Bản pose YOLO26 (reports/y26/, đang dùng) trước, bản keypoint YOLOv7 (FPS giả định 30) sau
+    for path, pose in ((rep / "y26" / "experiments.csv", "YOLO26"), (rep / "experiments.csv", "YOLOv7")):
+        if path.exists():
+            with open(path, encoding="utf-8") as f:
+                rows += [{"pose": pose, **r} for r in csv.DictReader(f)]
     figs = sorted(str(p.relative_to(rep / "figures")).replace("\\", "/")
                   for p in (rep / "figures").glob("*.png")) if (rep / "figures").exists() else []
     md = state().model_dir

@@ -27,11 +27,14 @@ class SettingsBody(BaseModel):
 def get_settings(u: dict = Depends(current_user)) -> dict:
     st = state()
     pipe = st.camera.pipeline
-    eng = pipe.engine.cfg.__dict__ if pipe else {**st.cfg.get("engine", {}), **st.cfg.get("engine_override", {})}
     presets = {}
     mc = st.model_dir / "config.json"
-    if mc.exists():
-        ops = json.loads(mc.read_text(encoding="utf-8")).get("operating_points", {})
+    model_cfg = json.loads(mc.read_text(encoding="utf-8")) if mc.exists() else {}
+    # Camera chưa chạy: hiển thị đúng thứ tự ưu tiên của pipeline (alerts.yaml < ngưỡng của model < chỉnh tay)
+    eng = pipe.engine.cfg.__dict__ if pipe else {**st.cfg.get("engine", {}), **model_cfg.get("engine", {}),
+                                                 **st.cfg.get("engine_override", {})}
+    if model_cfg:
+        ops = model_cfg.get("operating_points") or {}
         presets = {k: {"threshold": v["threshold"], "confirm_k": v["confirm_k"], "mo_ta": v.get("mo_ta", "")}
                    for k, v in ops.items()}
     return {"engine": eng, "target_fps": st.camera.target_fps, "privacy": st.cfg.get("privacy", {}),

@@ -433,7 +433,7 @@ async function loadEvaluation() {
       <th>Precision</th><th>Recall</th><th>F1</th><th>TP/FN/FP/TN</th><th>FA/giờ</th><th>Trễ (median)</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
   }
-  const cols = ["name", "dataset", "T", "feature_set", "split", "ev_precision", "ev_recall", "ev_f1", "ev_f1_ci95",
+  const cols = ["pose", "name", "dataset", "T", "feature_set", "split", "ev_precision", "ev_recall", "ev_f1", "ev_f1_ci95",
                 "evx_f1", "clip_auprc", "ext_f1", "ext_tp_fn_fp_tn", "ext_delay_median_s", "fvtest_f1",
                 "win_f1", "n_params", "latency_ms"];
   $("#expTable").innerHTML = `<thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>` +
