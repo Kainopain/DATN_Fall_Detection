@@ -7,7 +7,7 @@
 - [ ] Sạc đầy laptop và điện thoại. Cắm sạc khi demo, vì CPU chậm hơn khi chạy pin.
 - [ ] Bấm đúp `Chay_he_thong.bat` → đăng nhập `admin` / `admin123` → thấy Dashboard.
 - [ ] Mở sẵn video dự phòng `reports/demo/demo_bao_cao_05_12.mp4` để kiểm tra phát được.
-- [ ] (Nếu demo bằng camera thật) Cài DroidCam, thử kết nối qua **Wi-Fi phát từ điện thoại hoặc laptop**, không dùng Wi-Fi phòng báo cáo. Tick "Tự kết nối lại".
+- [ ] (Nếu demo bằng camera thật) Thử trước webcam laptop, tắt Zoom/Teams/app Camera. Tick "Tự kết nối lại".
 - [ ] Đóng các app nặng khác (trình duyệt nhiều tab, Zoom…).
 - [ ] Mở sẵn tab **Đánh giá** và `reports/REPORT.md` §1, §9.
 
@@ -17,7 +17,7 @@
 2. **Video mẫu — clip ngã** (1 phút): *Kết nối camera* → 🎞 *Video mẫu* → `fall-05` hoặc `fall-17`. Chỉ vào skeleton, giá trị p(fall) tăng dần, trạng thái chuyển sang ALERT, có âm thanh.
 3. **Video mẫu — clip sinh hoạt** (1 phút): `adl-09` (p tối đa 0,09) hoặc `adl-34` (p tối đa 0,35). Hệ thống **không** báo.
 4. **Lịch sử sự kiện** (30 s): thumbnail đã làm mờ mặt; bấm *Xác nhận* hoặc *Báo động giả* rồi ghi chú.
-5. **Camera thật — tùy chọn** (1–2 phút): DroidCam, đặt điện thoại cao khoảng 2 m nhìn chéo xuống, quay ngang. Ngã mô phỏng **trên đệm**, ngã từ từ.
+5. **Camera thật — tùy chọn** (1–2 phút): webcam laptop, đặt máy trên bàn/kệ cao và lùi xa để thấy toàn thân và cả sàn. Ngã mô phỏng **trên đệm**, ngã từ từ.
 6. **Tab Đánh giá** (1 phút): bảng so sánh mô hình, các tiêu chí đã đạt và chưa đạt.
 
 Chỉ dùng clip **tập test** của UR Fall khi demo, vì clip train/val (ví dụ `fall-01`) mô hình đã thấy hoặc đã dùng để chọn ngưỡng.

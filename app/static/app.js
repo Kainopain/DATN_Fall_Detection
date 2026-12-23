@@ -186,8 +186,7 @@ async function loadRecordings() {
 }
 
 // ---------- trình kết nối camera
-let CKIND = "phone", CROT = 0, CIMG = null;
-const IP_RE = /^[A-Za-z0-9.-]+$/;
+let CKIND = "webcam", CROT = 0, CIMG = null;
 function setKind(k) {
   CKIND = k;
   document.querySelectorAll("#connect .choice").forEach((b) => {
@@ -196,7 +195,10 @@ function setKind(k) {
   document.querySelectorAll("#connect .pane").forEach((p) => p.classList.toggle("hidden", p.dataset.pane !== k));
   $("#cPreviewBox").classList.add("hidden"); CIMG = null; $("#cMsg").textContent = ""; $("#cMsg").className = "muted small";
 }
-document.querySelectorAll("#connect .choice").forEach((b) => b.onclick = () => setKind(b.dataset.kind));
+document.querySelectorAll("#connect .choice").forEach((b) => b.onclick = () => {
+  if (b.dataset.kind !== CKIND) setRot(0);   // mỗi nguồn có chiều xoay riêng
+  setKind(b.dataset.kind);
+});
 function setRot(r) {
   CROT = r;
   document.querySelectorAll("#connect .seg button").forEach((b) => {
@@ -215,12 +217,7 @@ function drawPreview() {
 }
 function cSource() {
   if (CKIND === "webcam") return $("#cCam").value;
-  if (CKIND === "video") return $("#cVideo").value;
-  const ip = $("#cIp").value.trim().replace(/^https?:\/\//, "").replace(/[:/].*$/, "");
-  const port = $("#cPort").value.trim();
-  if (!ip || !IP_RE.test(ip)) throw new Error("Nhập WiFi IP hiện trong app DroidCam (ví dụ 192.168.1.165).");
-  if (port && !/^\d+$/.test(port)) throw new Error("Port chỉ gồm chữ số (mặc định 4747).");
-  return "droidcam:" + ip + (port && port !== "4747" ? ":" + port : "");
+  return $("#cVideo").value;
 }
 function cMsg(t, cls = "muted") { $("#cMsg").textContent = t; $("#cMsg").className = cls + " small"; }
 async function openConnect() {
@@ -229,21 +226,19 @@ async function openConnect() {
   $("#cVideo").innerHTML = d.videos.map((v) => `<option value="${esc(v.path)}">${esc(v.name)}</option>`).join("")
     || '<option value="">(chưa có video mẫu)</option>';
   const p = d.prefs || {}, src = String(p.source || "");
-  if (p.droid_ip) { const [ip, port] = String(p.droid_ip).split(":"); $("#cIp").value = ip; $("#cPort").value = port || ""; }
   $("#cAuto").checked = p.autoconnect !== false;
-  setKind(src.startsWith("droidcam:") || !src ? "phone" : /^\d+$/.test(src) ? "webcam" : "video");
+  setKind(!src || /^\d+$/.test(src) || src.includes(":") && !/^[A-Za-z]:[\\/]/.test(src) ? "webcam" : "video");   // mặc định: webcam của máy
   if (/^\d+$/.test(src)) $("#cCam").value = src;
   if (CKIND === "video" && src) $("#cVideo").value = src;
   setRot(Number(p.rotate || 0));
   $("#connect").classList.remove("hidden");
-  (CKIND === "phone" ? $("#cIp") : $("#cGo")).focus();
+  $("#cGo").focus();
 }
 function closeConnect() { $("#connect").classList.add("hidden"); }
 ["#openConnect", "#openConnect2", "#openConnect3"].forEach((id) => $(id).onclick = openConnect);
 $("#cClose").onclick = closeConnect;
 $("#connect").addEventListener("click", (e) => { if (e.target.id === "connect") closeConnect(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#connect").classList.contains("hidden")) closeConnect(); });
-$("#cIp").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#cProbe").click(); });
 
 $("#cProbe").onclick = async () => {
   let source;

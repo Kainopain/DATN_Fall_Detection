@@ -3,6 +3,7 @@ sự kiện → DB + thumbnail làm mờ mặt (+ clip nếu bật) + push WebSo
 from __future__ import annotations
 
 import collections
+from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import os
 import threading
@@ -61,6 +62,8 @@ class CameraWorker:
         self.pipeline: Optional[FallPipeline] = None
         self._ring: collections.deque = collections.deque()
         self.recorder = Recorder()
+        # PyTorch giữ một nhóm luồng cho MỖI luồng gọi nó → dùng chung một luồng suy luận khi đổi nguồn nhiều lần
+        self._infer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="infer")
 
     # ---------- điều khiển
     def start(self, source: str, loop: bool = True, rotate: int = 0) -> None:
@@ -177,7 +180,7 @@ class CameraWorker:
             last_proc = pkt.t
             queue_ms = (time.monotonic() - pkt.t_capture) * 1000
             try:
-                res = self.pipeline.process(pkt.frame, pkt.t)
+                res = self._infer.submit(self.pipeline.process, pkt.frame, pkt.t).result()
             except Exception as e:  # noqa: BLE001
                 self._error(f"Lỗi suy luận: {e}")
                 time.sleep(0.5)

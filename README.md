@@ -49,40 +49,17 @@ Sau khi lưu tệp và không sửa gì thêm trong 60 giây, thay đổi đư�
 python -m app.main                                   # mở http://127.0.0.1:8000
 python -m app.main --source 0 --autostart            # webcam
 python -m app.main --source data/interim/urfall/videos/fall-01.mkv --autostart
-python -m app.main --source droidcam:192.168.1.5 --autostart   # điện thoại làm camera (DroidCam)
-python -m app.main --source droidcam:192.168.1.5 --rotate 90 --autostart   # điện thoại dựng dọc
 ```
 
 ### Cách nhanh nhất (không cần gõ lệnh)
 
 1. Bấm đúp **`Chay_he_thong.bat`** trong thư mục dự án. Trình duyệt sẽ tự mở http://127.0.0.1:8000.
 2. Đăng nhập `admin` / `admin123`.
-3. Bấm **Kết nối camera** rồi chọn 📱 **Điện thoại**, 💻 **Webcam** hoặc 🎞 **Video mẫu**.
-4. Với điện thoại: nhập *WiFi IP* hiện trong app DroidCam rồi bấm **Kiểm tra**.
-   - Ảnh xem trước sẽ hiện ra, và app **tự chọn chiều xoay** sao cho người đứng thẳng. Nếu cần, bạn chỉnh lại bằng các nút 0° / ↻ 90° / 180° / ↺ 90°.
-   - Bấm **Kết nối**.
-5. Nếu để tick **"Tự kết nối lại camera này khi mở app"**, lần sau chỉ cần bấm đúp `.bat` là có hình ngay. IP và chiều xoay được lưu ở `data/app/camera_prefs.json`.
+3. Bấm **Kết nối camera** rồi để nguyên 💻 **Webcam** (mặc định, camera có sẵn của laptop) và bấm **Kết nối**. Muốn thử không cần camera thì chọn 🎞 **Video mẫu**.
+4. Muốn xem trước hình thì bấm **Kiểm tra** trước khi bấm **Kết nối**. Nếu webcam không mở được, hãy tắt Zoom, Teams hoặc app Camera.
+5. Nếu để tick **"Tự kết nối lại camera này khi mở app"**, lần sau chỉ cần bấm đúp `.bat` là có hình ngay. Nguồn camera và chiều xoay được lưu ở `data/app/camera_prefs.json`.
 
 Trong lúc đang chạy, nút **↻ Xoay** trên Dashboard xoay hình ngay mà không phải kết nối lại. Nút **Đổi camera** để chuyển sang nguồn khác.
-
-### Dùng điện thoại làm camera qua DroidCam (dòng lệnh)
-
-1. Cài app **DroidCam** trên điện thoại (Android hoặc iOS), rồi mở app.
-2. Cho điện thoại và máy tính **cùng một mạng Wi-Fi**. App sẽ hiện *WiFi IP* (ví dụ `192.168.1.5`) và *Port* (mặc định `4747`).
-3. Kiểm tra luồng hình: `python scripts/camera_viewer.py droidcam:192.168.1.5` (thêm `--pose` để vẽ khung xương).
-4. Chạy hệ thống bằng một trong hai cách:
-   - dùng lệnh ở trên;
-   - hoặc bấm **Kết nối camera** trên giao diện (xem mục trên).
-
-Ghi chú:
-- `droidcam:<IP>[:cổng]` là cách viết tắt của `http://<IP>:4747/video`. Nếu đường này không mở được, hệ thống tự thử `/mjpegfeed` (DroidCam bản cũ).
-- DroidCam chỉ cho **một** kết nối tại một thời điểm. Hãy đóng DroidCam Client hoặc tab trình duyệt đang xem luồng trước khi kết nối.
-- Nếu cài **DroidCam Client** trên Windows, app sẽ tạo một webcam ảo. Khi đó chỉ cần chọn chỉ số webcam: `--source 1` (hoặc `2`).
-- Khi mất Wi-Fi, camera chuyển sang SYSTEM_ERROR và tự kết nối lại sau 2 s.
-- Nên đặt điện thoại cao khoảng 2 m, nhìn chéo xuống, để người nằm trên sàn vẫn nằm trong khung (xem REPORT §6).
-- **Hình bị nằm ngang** (điện thoại dựng dọc nhưng DroidCam phát hình ngang): bấm **Kiểm tra** trong trình kết nối để app tự chọn chiều xoay, hoặc bấm **↻ Xoay** trên Dashboard. Khi chạy bằng dòng lệnh thì thêm `--rotate 90`.
-  - Thử thật trên điện thoại: không xoay nhận ra người ở 17/20 frame; xoay 90° nhận ra 20/20; xoay ngược 90° chỉ 1/20.
-  - Tốt nhất là đặt điện thoại **nằm ngang**. Khung hình rộng giúp người nằm trên sàn vẫn trong khung, và khi đó không cần xoay.
 
 Tài khoản mặc định: `admin / admin123` (đổi nguồn, ngưỡng), `viewer / viewer123` (xem, xác nhận).
 Đặt biến môi trường `FALL_ADMIN_PASSWORD`, `FALL_VIEWER_PASSWORD` trước lần chạy đầu, hoặc đổi
@@ -92,7 +69,7 @@ trong tab *Cài đặt camera*.
 |---|---|
 | Dashboard | Luồng camera + skeleton + trạng thái từng người, p(fall), FPS, độ trễ e2e, cảnh báo có âm thanh |
 | Lịch sử sự kiện | Lọc theo ngày/trạng thái, thumbnail (mặt đã làm mờ), *Xác nhận* / *Báo động giả* + ghi chú |
-| Cài đặt camera | Chọn webcam / MP4 / RTSP / DroidCam, θ, k, cooldown, FPS, quyền riêng tư, đổi mật khẩu, nhật ký hệ thống |
+| Cài đặt camera | Chọn webcam / MP4 / RTSP, θ, k, cooldown, FPS, quyền riêng tư, đổi mật khẩu, nhật ký hệ thống |
 | Đánh giá | Bảng thí nghiệm, biểu đồ, mô hình triển khai, bảng tình huống thất bại, clip thử nghiệm đã ghi |
 
 ### Quay clip thử nghiệm (demo + báo động giả/giờ thực tế)

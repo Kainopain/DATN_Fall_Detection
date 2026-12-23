@@ -16,7 +16,7 @@ Các clip này **chỉ để kiểm thử và demo**, không dùng để huấn 
 
 ## 2. Đặt camera
 
-- Đặt điện thoại **cao khoảng 1,8–2,2 m, chếch xuống**, sao cho thấy được **toàn thân và cả sàn quanh nệm**.
+- Đặt webcam (laptop trên kệ/tủ, hoặc webcam USB) **cao khoảng 1,8–2,2 m, chếch xuống**, sao cho thấy được **toàn thân và cả sàn quanh nệm**.
 - Đứng cách camera khoảng 2,5–4 m. Tránh ngược sáng (cửa sổ sau lưng người diễn).
 - Kết nối camera như bình thường (📱 Điện thoại → Kiểm tra → Kết nối), chọn chiều xoay cho người **đứng thẳng**.
 - Nên quay thêm một lượt khi **đèn mờ** và một lượt ở **góc khác**, ghi vào ô *Ghi chú* (vd. "đèn mờ", "góc 2").

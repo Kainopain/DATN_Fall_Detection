@@ -1,6 +1,6 @@
 @echo off
 rem Bam dup de chay he thong giam sat te nga: tu mo trinh duyet tai http://127.0.0.1:8000
-rem Ket noi camera (dien thoai DroidCam / webcam) ngay tren giao dien. Dong cua so nay de tat.
+rem Ket noi camera (webcam cua may / video mau) ngay tren giao dien. Dong cua so nay de tat.
 chcp 65001 >nul
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (

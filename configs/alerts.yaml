@@ -1,8 +1,8 @@
 # Cấu hình realtime + cảnh báo (mục 15, 16, 17)
 model_dir: models/gru/latest   # thư mục chứa model.pt, scaler.npz, config.json
 camera_id: cam0
-source: 0                       # 0 = webcam; hoặc đường dẫn MP4 / rtsp://... / droidcam:<IP điện thoại>
-rotate: 0                       # xoay khung hình 0/90/180/270° (điện thoại dựng dọc qua DroidCam: 90)
+source: 0                       # 0 = webcam; hoặc đường dẫn MP4 / rtsp://...
+rotate: 0                       # xoay khung hình 0/90/180/270°
 target_fps: 10                  # tần số đưa vào pipeline (khớp preprocess.fps)
 max_width: 960                  # resize trước khi suy luận pose
 

@@ -23,28 +23,15 @@
   <div class="card wizard">
     <div class="wiz-head"><h2 id="cTitle">Kết nối camera</h2><button id="cClose" class="ghost" aria-label="Đóng">✕</button></div>
     <div class="choices" role="tablist">
-      <button class="choice active" data-kind="phone" role="tab"><span class="ci">📱</span><b>Điện thoại</b><span class="muted small">qua app DroidCam</span></button>
-      <button class="choice" data-kind="webcam" role="tab"><span class="ci">💻</span><b>Webcam</b><span class="muted small">camera của máy tính</span></button>
+      <button class="choice active" data-kind="webcam" role="tab"><span class="ci">💻</span><b>Webcam</b><span class="muted small">camera của máy tính</span></button>
       <button class="choice" data-kind="video" role="tab"><span class="ci">🎞</span><b>Video mẫu</b><span class="muted small">để thử hệ thống</span></button>
     </div>
 
-    <div class="pane" data-pane="phone">
-      <ol class="steps">
-        <li>Mở app <b>DroidCam</b> trên điện thoại.</li>
-        <li>Điện thoại và máy tính dùng <b>cùng một Wi-Fi</b>.</li>
-        <li>Nhập số <b>WiFi IP</b> hiện trong app rồi bấm <b>Kiểm tra</b>.</li>
-      </ol>
-      <div class="ip-row">
-        <label>WiFi IP<input id="cIp" inputmode="decimal" placeholder="192.168.1.165" autocomplete="off"></label>
-        <label class="port">Port<input id="cPort" inputmode="numeric" placeholder="4747" autocomplete="off"></label>
-      </div>
-      <p class="muted small">Tắt các chỗ khác đang xem DroidCam (trình duyệt, DroidCam Client) — DroidCam chỉ cho 1 kết nối.</p>
-    </div>
-    <div class="pane hidden" data-pane="webcam">
+    <div class="pane" data-pane="webcam">
       <label>Chọn webcam
         <select id="cCam"><option value="0">Webcam 0 (camera tích hợp)</option><option value="1">Webcam 1</option>
           <option value="2">Webcam 2</option><option value="3">Webcam 3</option></select></label>
-      <p class="muted small">Nếu cài DroidCam Client trên Windows, điện thoại xuất hiện như một webcam (thường là 1 hoặc 2).</p>
+      <p class="muted small">Webcam 0 là camera có sẵn của laptop. Webcam cắm thêm qua USB thường là 1 hoặc 2. Hãy tắt Zoom, Teams hoặc app Camera nếu chúng đang dùng webcam.</p>
     </div>
     <div class="pane hidden" data-pane="video">
       <label>Chọn video<select id="cVideo"></select></label>
@@ -124,7 +111,7 @@
               <div class="empty">
                 <div class="empty-icon">📷</div>
                 <p><b>Chưa có camera</b></p>
-                <p class="muted">Dùng điện thoại (DroidCam), webcam của máy hoặc video mẫu.</p>
+                <p class="muted">Dùng webcam của máy hoặc video mẫu.</p>
                 <button id="openConnect2" class="big admin-only">Kết nối camera</button>
                 <p class="muted small viewer-only hidden">Chỉ tài khoản admin được kết nối camera.</p>
               </div>
@@ -189,11 +176,11 @@
     <div class="grid2">
       <div class="card">
         <h3>Nguồn video</h3>
-        <p class="muted">Cách dễ nhất: bấm <b>Kết nối camera</b> để chọn điện thoại, webcam hoặc video mẫu.</p>
+        <p class="muted">Cách dễ nhất: bấm <b>Kết nối camera</b> để chọn webcam hoặc video mẫu.</p>
         <button id="openConnect3">Kết nối camera</button>
         <details class="adv">
           <summary>Nâng cao: nhập địa chỉ nguồn trực tiếp</summary>
-          <label>Chỉ số webcam (0), đường dẫn MP4, rtsp://, http:// hoặc droidcam:&lt;IP&gt;
+          <label>Chỉ số webcam (0), đường dẫn MP4, rtsp:// hoặc http://
             <input id="srcCustom" placeholder="rtsp://192.168.1.10:554/stream"></label>
           <label>Xoay khung hình
             <select id="srcRotate"><option value="0">0°</option><option value="90">90° theo kim đồng hồ</option>
