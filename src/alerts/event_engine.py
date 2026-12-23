@@ -14,6 +14,7 @@
 - Bước xác nhận tư thế nằm (lying_confirm_s > 0, bật trong configs/alerts.yaml): đủ k lượt mà thân đã nằm
   ngang → ALERT ngay. Chưa nằm → giữ SUSPECT và chờ; thấy nằm lúc nào báo lúc đó. Hết giờ chờ: thấy rõ thân
   còn thẳng (ngồi bệt, ngồi xổm) → về NORMAL; phần lớn thời gian mất pose → vẫn ALERT (thà báo nhầm hơn bỏ sót).
+  Nằm xuống TỪ TỪ (vai hạ chậm hơn min_drop_speed) → chưa báo; nằm yên quá slow_lying_s giây mới báo.
 """
 from __future__ import annotations
 
@@ -42,6 +43,9 @@ class EngineConfig:
     upright_height: float = 2.5   #               và chiều cao bbox ≥ ... × chiều dài thân
     lying_confirm_s: float = 0.0  # chờ thấy tư thế nằm trước khi báo (0 = tắt; đánh giá offline dùng 0)
     lying_angle: float = 40.0     # "nằm": góc thân so với phương thẳng đứng ≥ ... (độ)
+    lying_shrink: float = 0.5     #        hoặc chiều cao thân còn ≤ ... lần lúc ngồi/đứng (ngã về phía/ra xa camera)
+    min_drop_speed: float = 0.0   # vai hạ ≥ ... thân/giây mới coi là ngã (0 = không xét tốc độ)
+    slow_lying_s: float = 30.0    # nằm xuống từ từ rồi nằm quá ... giây thì vẫn báo (0 = không bao giờ)
 
     @classmethod
     def from_dict(cls, d: dict) -> "EngineConfig":
@@ -68,6 +72,8 @@ class _TrackState:
     t_trigger: Optional[float] = None   # đang chờ xác nhận từ lúc này
     n_upright: int = 0                  # số lượt thấy thân thẳng / không rõ trong lúc chờ tư thế nằm
     n_unclear: int = 0
+    speeds: list = field(default_factory=list)   # tốc độ hạ vai của 2 window gần nhất
+    t_slow: Optional[float] = None      # nằm xuống từ từ, tính từ lúc này
 
 
 @dataclass
@@ -89,48 +95,70 @@ class EventEngine:
     def _reset(self, s: _TrackState) -> None:
         s.state, s.streak, s.t_first_suspect, s.peak, s.t_trigger = State.NORMAL, 0, None, 0.0, None
         s.n_upright = s.n_unclear = 0
+        s.t_slow = None
 
     def _fire(self, track_id: int, s: _TrackState, t: float) -> FallEvent:
-        s.state, s.t_alert, s.t_trigger = State.ALERT, t, None
+        s.state, s.t_alert, s.t_trigger, s.t_slow = State.ALERT, t, None, None
         return FallEvent(track_id, t, s.peak, s.t_first_suspect, self.camera_id)
 
+    def _fast(self, s: _TrackState) -> bool:
+        """Vai có hạ nhanh trong ~2 s vừa rồi không. Không đo được → coi là nhanh (thà báo nhầm hơn bỏ sót)."""
+        known = [v for v in s.speeds if v is not None]
+        return not known or max(known) >= self.cfg.min_drop_speed
+
     def _check_lying(self, track_id: int, s: _TrackState, t: float, lying: Optional[bool]) -> Optional[FallEvent]:
+        c = self.cfg
+        if s.t_slow is not None:                # đã nằm xuống từ từ
+            if lying is False:
+                self._reset(s)                  # ngồi/đứng dậy
+            elif c.slow_lying_s > 0 and t - s.t_slow >= c.slow_lying_s:
+                return self._fire(track_id, s, t)
+            return None
         if lying:
-            return self._fire(track_id, s, t)
+            if self._fast(s):
+                return self._fire(track_id, s, t)
+            s.t_slow = t
+            return None
         if lying is None:
             s.n_unclear += 1
         else:
             s.n_upright += 1
-        if t - s.t_trigger >= self.cfg.lying_confirm_s:
+        if t - s.t_trigger >= c.lying_confirm_s:
             if s.n_upright > s.n_unclear:
                 self._reset(s)
-                return None
-            return self._fire(track_id, s, t)
+            elif self._fast(s):
+                return self._fire(track_id, s, t)
+            else:
+                s.t_slow = t
         return None
 
     def lost(self, track_id: int, t: float) -> Optional[FallEvent]:
         """Track sắp bị xóa vì không còn thấy người. Đang chờ tư thế nằm mà mất dấu (ngã khuất sau đồ vật, ra mép
         khung) → vẫn báo, trừ khi trước đó chủ yếu thấy thân thẳng."""
         s = self.tracks.get(track_id)
-        if s is None or s.t_trigger is None or self.cfg.lying_confirm_s <= 0 or s.n_upright > s.n_unclear:
+        if s is None or s.t_trigger is None or self.cfg.lying_confirm_s <= 0 or s.n_upright > s.n_unclear \
+                or s.t_slow is not None or not self._fast(s):
             return None
         return self._fire(track_id, s, t)
 
     def update(self, track_id: int, t: float, p: Optional[float],
                unknown: bool = False, upright: Optional[bool] = None,
-               lying: Optional[bool] = None) -> Optional[FallEvent]:
+               lying: Optional[bool] = None, drop_speed: Optional[float] = None) -> Optional[FallEvent]:
         """Cập nhật với một lượt suy luận. p=None hoặc unknown=True → UNKNOWN.
         upright: người đang đứng thẳng ở cuối window (chỉ dùng khi confirm_s > 0).
-        lying: True = thân nằm ngang, False = thân thẳng, None = không rõ (chỉ dùng khi lying_confirm_s > 0)."""
+        lying: True = thân nằm ngang, False = thân thẳng, None = không rõ; drop_speed: tốc độ hạ vai lớn nhất trong window
+        (thân/giây, None = không đo được). Hai tham số này chỉ dùng khi lying_confirm_s > 0."""
         s = self.tracks.setdefault(track_id, _TrackState())
         c = self.cfg
+        s.speeds = (s.speeds + [drop_speed])[-2:]
 
         # Thoát COOLDOWN trước, theo thời gian
         if s.state in (State.ALERT, State.COOLDOWN):
             s.state = State.COOLDOWN
             t_alert = s.t_alert if s.t_alert is not None else t
             if t - t_alert >= c.cooldown_s and not unknown and p is not None \
-                    and p < c.reset_threshold:
+                    and (p < c.reset_threshold or (c.lying_confirm_s > 0 and lying is False)):
+                # người ngồi sàn có p cao liên tục: thấy thân đã thẳng lại là đủ để theo dõi cú ngã tiếp theo
                 self._reset(s)
             else:
                 s.last_p = p or 0.0
@@ -206,16 +234,33 @@ def run_engine(times, probs, unknown=None, cfg: EngineConfig | None = None,
     return out
 
 
-def is_lying(x: np.ndarray, cfg: EngineConfig, n_last: int = 5) -> Optional[bool]:
-    """x: [T, 62] đặc trưng thô → True nếu thân nằm ngang ở cuối window (trung vị góc thân của các frame hợp lệ
-    trong n_last frame cuối ≥ lying_angle), False nếu thân còn thẳng, None nếu không thấy vai/hông."""
+def posture(x: np.ndarray, cfg: EngineConfig, n_last: int = 5) -> tuple[Optional[bool], Optional[float]]:
+    """x: [T, 62] đặc trưng thô của một window → (đang nằm?, tốc độ hạ vai lớn nhất tính theo thân/giây).
+
+    Đang nằm (n_last frame cuối): góc thân ≥ lying_angle, HOẶC khoảng cách dọc vai–hông còn ≤ lying_shrink lần chiều
+    dài thân trong window (ngã ngửa ra xa camera: thân trong ảnh ngắn lại chứ không nghiêng). None = không thấy vai/hông.
+    """
     from src.features.window import FEATURE_NAMES as F
-    last = x[-n_last:]
-    last = last[last[:, F.index("frame_valid")] > 0.5]
-    if not len(last):
-        return None
-    ang = np.degrees(np.abs(np.arctan2(last[:, F.index("trunk_sin")], last[:, F.index("trunk_cos")])))
-    return bool(np.median(ang) >= cfg.lying_angle)
+    c = {n: x[:, F.index(n)] for n in ("kp5_x", "kp5_y", "kp6_x", "kp6_y", "mask5", "mask6", "disp_y",
+                                       "trunk_sin", "trunk_cos", "frame_valid")}
+    valid = c["frame_valid"] > 0.5
+    both = valid & (c["mask5"] > 0) & (c["mask6"] > 0)
+    sx, sy = (c["kp5_x"] + c["kp6_x"]) / 2, (c["kp5_y"] + c["kp6_y"]) / 2     # vai-giữa so với hông-giữa
+    torso = float(np.percentile(np.hypot(sx, sy)[both], 90)) if both.any() else 0.0
+    speed = None
+    if torso > 1e-3:
+        y, step = (sy + c["disp_y"]) / torso, 3                               # 3 mẫu = 0,3 s ở 10 FPS
+        pair = both[step:] & both[:-step]
+        if pair.any():
+            speed = float((y[step:] - y[:-step])[pair].max() / (step * 0.1))
+    v, b = valid[-n_last:], both[-n_last:]
+    if not v.any():
+        return None, speed
+    ang = np.degrees(np.abs(np.arctan2(c["trunk_sin"], c["trunk_cos"])))[-n_last:][v]
+    lying = bool(np.median(ang) >= cfg.lying_angle)
+    if not lying and torso > 1e-3 and b.any():
+        lying = bool(np.median(-sy[-n_last:][b]) / torso <= cfg.lying_shrink)
+    return lying, speed
 
 
 def is_upright(x: np.ndarray, cfg: EngineConfig, n_last: int = 3) -> np.ndarray:

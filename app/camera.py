@@ -227,7 +227,7 @@ class CameraWorker:
         self.recorder.mark("suspect", sp.t, sp.track_id, sp.p)
         eid = self.db.add_event(camera_id=self.camera_id, track_id=sp.track_id, detected_at=now_iso(),
                                 risk_score=round(sp.p, 4), level="SUSPECT", status="AUTO",
-                                notes="p ≥ θ nhưng chưa đủ k lượt xác nhận")
+                                notes="nghi ngã, chưa đủ điều kiện để báo")
         self.on_message({"type": "suspect", "id": eid, "camera_id": self.camera_id, "track_id": sp.track_id,
                          "p": round(sp.p, 3), "at": now_iso()})
 

@@ -17,6 +17,9 @@ engine:
   # Ngồi bệt/ngồi xổm (thân thẳng) → không báo. Mất khung xương → vẫn báo. Đặt lying_confirm_s: 0 để tắt.
   lying_confirm_s: 3.0
   lying_angle: 40
+  lying_shrink: 0.5             # ngã về phía/ra xa camera: chiều cao thân trong ảnh còn ≤ 50% cũng coi là nằm
+  min_drop_speed: 1.25          # vai hạ nhanh hơn mức này (thân/giây) → báo ngay; chậm hơn → coi là tự nằm xuống
+  slow_lying_s: 30              # tự nằm xuống nhưng nằm quá 30 giây thì vẫn báo (0 = không bao giờ báo)
 
 tracker:
   iou_thr: 0.25

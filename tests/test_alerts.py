@@ -139,6 +139,51 @@ def test_pose_lost_after_trigger_still_alerts():
     assert e.lost(1, 2.0) is None              # đang ngồi thẳng rồi đi khỏi khung
 
 
+def test_slow_lying_waits_and_fast_drop_alerts():
+    from src.alerts.event_engine import EngineConfig, EventEngine
+
+    def run(seq, slow_s=30.0):
+        """seq: [(số lượt, p, lying, tốc độ)]"""
+        e = EventEngine(EngineConfig(threshold=0.9, confirm_k=1, lying_confirm_s=3.0, min_drop_speed=1.25,
+                                     slow_lying_s=slow_s))
+        i, out = 0, []
+        for n, p, ly, v in seq:
+            for _ in range(n):
+                if e.update(1, i * 0.3, p, False, None, ly, v):
+                    out.append(round(i * 0.3, 1))
+                i += 1
+        return out
+
+    sit = (20, 0.99, False, 0.1)
+    assert run([sit, (1, 0.99, True, 2.5)]) == [6.0]                               # ngồi rồi ngã ngửa → báo ngay
+    assert run([sit, (50, 0.99, True, 0.6), (20, 0.99, False, 0.1)]) == []         # nằm từ từ 15 s rồi dậy
+    assert len(run([sit, (120, 0.99, True, 0.6)])) == 1                            # nằm từ từ quá 30 s
+    assert run([sit, (120, 0.99, True, 0.6)], slow_s=0) == []
+    # p luôn cao vì ngồi sàn: sau cảnh báo đầu vẫn phải bắt được cú ngã thứ hai
+    assert len(run([(1, 0.99, True, 3.0), (60, 0.99, False, 0.1), (1, 0.99, True, 3.0)])) == 2
+
+
+def test_posture_sees_fall_away_from_camera():
+    import numpy as np
+    from src.alerts.event_engine import EngineConfig, posture
+    from src.features.window import window_features
+
+    def seq(drop_frames, end):
+        """Ngồi thẳng rồi vai hạ dần; end = chiều cao thân còn lại trong ảnh (1 = vẫn ngồi thẳng)."""
+        kp = np.zeros((20, 17, 2), np.float32)
+        for i in range(20):
+            h = 100 * (1 - (1 - end) * np.clip((i - 5) / drop_frames, 0, 1))
+            for j in range(17):
+                kp[i, j] = (300 + 10 * (j % 2), 300 - h if j < 11 else 300 + 5 * (j - 11))
+        return posture(window_features(kp, np.ones((20, 17)), np.arange(20) * 0.1).x, EngineConfig())
+
+    assert seq(3, 1.0)[0] is False
+    lying, fast = seq(3, 0.2)
+    assert lying is True and fast > 1.25
+    lying, slow = seq(12, 0.2)
+    assert lying is True and slow < 1.25
+
+
 def test_static_object_is_not_a_moving_person():
     import numpy as np
     from src.pose.estimator import PoseDetection

@@ -13,7 +13,7 @@ from typing import Optional
 
 import numpy as np
 
-from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, is_lying, is_upright
+from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, is_upright, posture
 from src.features.window import window_features
 from src.pose.estimator import PoseEstimator
 from src.pose.tracker import ExternalIdTracker, IoUTracker
@@ -138,8 +138,8 @@ class FallPipeline:
         b.last_p, b.last_unknown = p, unknown
         before = self.engine.state_of(tid).value
         up = bool(is_upright(wf.x, self.engine.cfg)) if self.engine.cfg.confirm_s > 0 else None
-        lying = is_lying(wf.x, self.engine.cfg) if self.engine.cfg.lying_confirm_s > 0 else None
-        ev = self.engine.update(tid, t, p, unknown, up, lying)
+        lying, speed = posture(wf.x, self.engine.cfg) if self.engine.cfg.lying_confirm_s > 0 else (None, None)
+        ev = self.engine.update(tid, t, p, unknown, up, lying, speed)
         if suspects is not None and before == "NORMAL" and self.engine.state_of(tid).value == "SUSPECT":
             suspects.append(SuspectEvent(tid, t, float(p)))
         return ev, (self.classifier.last_latency_ms or 0.0) if p is not None else 0.0
