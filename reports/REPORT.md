@@ -403,7 +403,7 @@ Tab "Đánh giá" (`/api/evaluation/run`) chạy lại mô hình đang dùng tr�
   - `scripts/eval_recordings.py` chạy lại pipeline và báo ngã bắt được, clip bị báo nhầm, **FA/giờ**.
   - Hướng dẫn quay an toàn: `docs/kich_ban_quay.md`.
   - Clip tự quay **chỉ dùng kiểm thử/demo**, không dùng để huấn luyện hay chỉnh ngưỡng.
-- **Kiểm thử tự động:** 47 test (`tests/`), tất cả đạt.
+- **Kiểm thử tự động:** 53 test (`tests/`), tất cả đạt.
 
 ## 9. Đối chiếu tiêu chí nghiệm thu (mục 3.2)
 
