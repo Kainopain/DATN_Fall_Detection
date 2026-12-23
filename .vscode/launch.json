@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Chạy web (mở trình duyệt)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.main",
+      "args": ["--open"],
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONUTF8": "1" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Chạy web + webcam",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.main",
+      "args": ["--source", "0", "--autostart", "--open"],
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONUTF8": "1" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Chạy file Python đang mở",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONPATH": "${workspaceFolder}", "PYTHONUTF8": "1" },
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -26,3 +26,6 @@ reports/*.docx
 reports/*.pdf
 # checkpoint pose tải từ Ultralytics
 models/pose/*.pt
+# mật khẩu / token
+.env
+.env.*

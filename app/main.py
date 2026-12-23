@@ -76,6 +76,23 @@ def index() -> HTMLResponse:
     return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
 
+def _probe(host: str, port: int) -> str:
+    """'free' = cổng trống, 'app' = chính app này đang chạy ở đó, 'busy' = chương trình khác chiếm."""
+    import json
+    import socket
+    import urllib.request
+    h = "127.0.0.1" if host in ("0.0.0.0", "") else host
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(1)
+        if s.connect_ex((h, port)) != 0:
+            return "free"
+    try:
+        with urllib.request.urlopen(f"http://{h}:{port}/api/health", timeout=3) as r:
+            return "app" if "model_loaded" in json.loads(r.read()) else "busy"
+    except Exception:  # noqa: BLE001
+        return "busy"
+
+
 def main() -> None:
     import uvicorn
     ap = argparse.ArgumentParser()
@@ -87,6 +104,22 @@ def main() -> None:
                     help="xoay khung hình theo chiều kim đồng hồ (điện thoại dựng dọc qua DroidCam: thường 90)")
     ap.add_argument("--open", action="store_true", help="tự mở trình duyệt khi server sẵn sàng")
     a = ap.parse_args()
+    for port in range(a.port, a.port + 10):
+        st = _probe(a.host, port)
+        if st == "app":      # bấm đúp .bat lần hai → mở lại trang đang chạy thay vì báo lỗi trùng cổng
+            url = f"http://{'127.0.0.1' if a.host in ('0.0.0.0', '') else a.host}:{port}"
+            print(f"Hệ thống đang chạy sẵn tại {url}")
+            if a.open:
+                import webbrowser
+                webbrowser.open(url)
+            return
+        if st == "free":
+            if port != a.port:
+                print(f"Cổng {a.port} đang bị chương trình khác dùng, chuyển sang {port}")
+            a.port = port
+            break
+    else:
+        raise SystemExit(f"Các cổng {a.port}-{a.port + 9} đều bận. Chọn cổng khác bằng --port")
     app.state.rotate = a.rotate
     if a.open:
         def _open_browser():

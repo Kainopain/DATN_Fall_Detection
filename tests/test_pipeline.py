@@ -237,3 +237,15 @@ def test_realtime_pipeline_emits_single_event():
     assert states[0] == "OBSERVING"              # chưa đủ T mẫu thì chỉ quan sát
     assert "COOLDOWN" in states
     assert 2.0 <= events[0].t_alert <= 3.5       # ngã bắt đầu ở 2.0s
+
+
+def test_port_probe_detects_free_and_busy():
+    """Bấm đúp .bat khi cổng bận không được làm app chết."""
+    import socket
+    from app.main import _probe
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        s.listen()
+        port = s.getsockname()[1]
+        assert _probe("127.0.0.1", port) == "busy"
+    assert _probe("127.0.0.1", port) == "free"

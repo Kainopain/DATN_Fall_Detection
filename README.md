@@ -34,6 +34,15 @@ pip install -r requirements.txt
 Checkpoint pose `models/pose/yolo26n-pose.pt` được Ultralytics tự tải ở lần chạy đầu.
 Không cần GPU hay Docker.
 
+### Tự đồng bộ lên GitHub
+
+Mở thư mục dự án bằng VS Code thì `scripts/auto_sync.py` tự chạy (lần đầu VS Code hỏi, chọn **Allow**).
+Sau khi lưu tệp và không sửa gì thêm trong 60 giây, thay đổi được tự commit và push lên nhánh `main`.
+
+- Đồng bộ ngay: `python scripts/auto_sync.py --once`. Xem trước: thêm `--dry-run`.
+- Bị **giữ lại**, không đẩy: ảnh/video/model mới, tệp quá lớn, tệp có vẻ chứa mật khẩu hoặc token. Muốn đẩy thì tự `git add` + `git commit`.
+- Nếu GitHub có commit mới hơn, script tự ghép (rebase). Khi xung đột thì dừng và báo, không ghi đè bên nào.
+
 ## 2. Chạy demo ngay (đã có model huấn luyện sẵn trong `models/gru/latest/`)
 
 ```powershell
@@ -121,7 +130,7 @@ python scripts/make_figures.py                         # reports/figures + error
 python scripts/make_notebooks.py                       # notebooks/01..03 (đã chạy sẵn kết quả)
 python scripts/robustness_test.py                      # kiểm thử lỗi nguồn + điều kiện khó (mục 16.4)
 python scripts/eval_tracking.py                         # so sánh tracker IoU / ByteTrack / BoT-SORT
-python -m pytest -q                                    # 39 unit test
+python -m pytest -q                                    # 53 unit test
 # Hoặc chạy cả chuỗi (≈ 5 giờ CPU, log ở reports/logs/): powershell -File run_all.ps1
 ```
 
