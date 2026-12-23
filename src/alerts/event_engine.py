@@ -44,6 +44,7 @@ class EngineConfig:
     lying_confirm_s: float = 0.0  # chờ thấy tư thế nằm trước khi báo (0 = tắt; đánh giá offline dùng 0)
     lying_angle: float = 40.0     # "nằm": góc thân so với phương thẳng đứng ≥ ... (độ)
     lying_shrink: float = 0.5     #        hoặc chiều cao thân còn ≤ ... lần lúc ngồi/đứng (ngã về phía/ra xa camera)
+    shrink_drop_speed: float = 2.0  #      nhưng chỉ khi vai vừa hạ ≥ ... thân/giây (ngồi xổm chồm tới cũng làm thân ngắn lại)
     min_drop_speed: float = 0.0   # vai hạ ≥ ... thân/giây mới coi là ngã (0 = không xét tốc độ)
     slow_lying_s: float = 30.0    # nằm xuống từ từ rồi nằm quá ... giây thì vẫn báo (0 = không bao giờ)
 
@@ -234,11 +235,11 @@ def run_engine(times, probs, unknown=None, cfg: EngineConfig | None = None,
     return out
 
 
-def posture(x: np.ndarray, cfg: EngineConfig, n_last: int = 5) -> tuple[Optional[bool], Optional[float]]:
-    """x: [T, 62] đặc trưng thô của một window → (đang nằm?, tốc độ hạ vai lớn nhất tính theo thân/giây).
+def posture(x: np.ndarray, t: np.ndarray, cfg: EngineConfig, n_last: int = 5) -> tuple[Optional[bool], Optional[float]]:
+    """x: [T, 62] đặc trưng thô của một window, t: [T] thời điểm thật (giây) → (đang nằm?, tốc độ hạ vai lớn nhất tính theo thân/giây).
 
     Đang nằm (n_last frame cuối): góc thân ≥ lying_angle, HOẶC khoảng cách dọc vai–hông còn ≤ lying_shrink lần chiều
-    dài thân trong window (ngã ngửa ra xa camera: thân trong ảnh ngắn lại chứ không nghiêng). None = không thấy vai/hông.
+    dài thân trong window VÀ vai vừa hạ nhanh ≥ shrink_drop_speed (ngã ngửa ra xa camera). None = không thấy vai/hông.
     """
     from src.features.window import FEATURE_NAMES as F
     c = {n: x[:, F.index(n)] for n in ("kp5_x", "kp5_y", "kp6_x", "kp6_y", "mask5", "mask6", "disp_y",
@@ -249,16 +250,19 @@ def posture(x: np.ndarray, cfg: EngineConfig, n_last: int = 5) -> tuple[Optional
     torso = float(np.percentile(np.hypot(sx, sy)[both], 90)) if both.any() else 0.0
     speed = None
     if torso > 1e-3:
-        y, step = (sy + c["disp_y"]) / torso, 3                               # 3 mẫu = 0,3 s ở 10 FPS
+        # FPS thực tế thay đổi theo máy (chạy pin có thể còn 6) → chia cho thời gian thật, không giả định 10 FPS
+        y = (sy + c["disp_y"]) / torso
+        step = int(np.clip(round(0.3 / max(float(np.median(np.diff(t))), 1e-3)), 1, len(t) - 1))
+        dt = np.maximum(t[step:] - t[:-step], 1e-3)
         pair = both[step:] & both[:-step]
         if pair.any():
-            speed = float((y[step:] - y[:-step])[pair].max() / (step * 0.1))
+            speed = float(((y[step:] - y[:-step]) / dt)[pair].max())
     v, b = valid[-n_last:], both[-n_last:]
     if not v.any():
         return None, speed
     ang = np.degrees(np.abs(np.arctan2(c["trunk_sin"], c["trunk_cos"])))[-n_last:][v]
     lying = bool(np.median(ang) >= cfg.lying_angle)
-    if not lying and torso > 1e-3 and b.any():
+    if not lying and torso > 1e-3 and b.any() and speed is not None and speed >= cfg.shrink_drop_speed:
         lying = bool(np.median(-sy[-n_last:][b]) / torso <= cfg.lying_shrink)
     return lying, speed
 

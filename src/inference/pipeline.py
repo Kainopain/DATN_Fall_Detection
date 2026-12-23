@@ -138,7 +138,7 @@ class FallPipeline:
         b.last_p, b.last_unknown = p, unknown
         before = self.engine.state_of(tid).value
         up = bool(is_upright(wf.x, self.engine.cfg)) if self.engine.cfg.confirm_s > 0 else None
-        lying, speed = posture(wf.x, self.engine.cfg) if self.engine.cfg.lying_confirm_s > 0 else (None, None)
+        lying, speed = posture(wf.x, np.array(b.t), self.engine.cfg) if self.engine.cfg.lying_confirm_s > 0 else (None, None)
         ev = self.engine.update(tid, t, p, unknown, up, lying, speed)
         if suspects is not None and before == "NORMAL" and self.engine.state_of(tid).value == "SUSPECT":
             suspects.append(SuspectEvent(tid, t, float(p)))

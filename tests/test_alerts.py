@@ -168,20 +168,22 @@ def test_posture_sees_fall_away_from_camera():
     from src.alerts.event_engine import EngineConfig, posture
     from src.features.window import window_features
 
-    def seq(drop_frames, end):
+    def seq(drop_s, end, fps=10):
         """Ngồi thẳng rồi vai hạ dần; end = chiều cao thân còn lại trong ảnh (1 = vẫn ngồi thẳng)."""
         kp = np.zeros((20, 17, 2), np.float32)
         for i in range(20):
-            h = 100 * (1 - (1 - end) * np.clip((i - 5) / drop_frames, 0, 1))
+            h = 100 * (1 - (1 - end) * np.clip((i / fps - 0.5) / drop_s, 0, 1))
             for j in range(17):
                 kp[i, j] = (300 + 10 * (j % 2), 300 - h if j < 11 else 300 + 5 * (j - 11))
-        return posture(window_features(kp, np.ones((20, 17)), np.arange(20) * 0.1).x, EngineConfig())
+        t = np.arange(20) / fps
+        return posture(window_features(kp, np.ones((20, 17)), t).x, t, EngineConfig())
 
-    assert seq(3, 1.0)[0] is False
-    lying, fast = seq(3, 0.2)
-    assert lying is True and fast > 1.25
-    lying, slow = seq(12, 0.2)
-    assert lying is True and slow < 1.25
+    for fps in (10, 6):                                # máy chạy pin chậm lại vẫn phải cho cùng kết luận
+        assert seq(0.3, 1.0, fps)[0] is False          # ngồi yên
+        lying, speed = seq(0.3, 0.2, fps)              # ngã ngửa ra xa camera
+        assert lying is True and speed > 2.0
+        lying, speed = seq(0.8, 0.3, fps)              # ngồi xổm, chồm tới trước
+        assert lying is False and speed < 1.25
 
 
 def test_static_object_is_not_a_moving_person():
