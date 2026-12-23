@@ -11,6 +11,9 @@
   Thấy người đứng thẳng ở một lượt sau đó → hủy (về NORMAL); hết giờ chờ → ALERT.
   UNKNOWN hay p tụt dưới θ trong lúc chờ không hủy (người nằm sàn thường bị khuất / p dao động).
   confirm_s = 0 → hành vi y như cũ.
+- Bước xác nhận tư thế nằm (lying_confirm_s > 0, bật trong configs/alerts.yaml): đủ k lượt mà thân đã nằm
+  ngang → ALERT ngay. Chưa nằm → giữ SUSPECT và chờ; thấy nằm lúc nào báo lúc đó. Hết giờ chờ: thấy rõ thân
+  còn thẳng (ngồi bệt, ngồi xổm) → về NORMAL; phần lớn thời gian mất pose → vẫn ALERT (thà báo nhầm hơn bỏ sót).
 """
 from __future__ import annotations
 
@@ -37,6 +40,8 @@ class EngineConfig:
     confirm_s: float = 0.0        # chờ xác nhận sau khi đủ k lượt (0 = tắt)
     upright_angle: float = 30.0   # "đứng thẳng": góc thân < ... (độ)
     upright_height: float = 2.5   #               và chiều cao bbox ≥ ... × chiều dài thân
+    lying_confirm_s: float = 0.0  # chờ thấy tư thế nằm trước khi báo (0 = tắt; đánh giá offline dùng 0)
+    lying_angle: float = 40.0     # "nằm": góc thân so với phương thẳng đứng ≥ ... (độ)
 
     @classmethod
     def from_dict(cls, d: dict) -> "EngineConfig":
@@ -61,6 +66,8 @@ class _TrackState:
     t_alert: Optional[float] = None
     last_p: float = 0.0
     t_trigger: Optional[float] = None   # đang chờ xác nhận từ lúc này
+    n_upright: int = 0                  # số lượt thấy thân thẳng / không rõ trong lúc chờ tư thế nằm
+    n_unclear: int = 0
 
 
 @dataclass
@@ -81,15 +88,40 @@ class EventEngine:
 
     def _reset(self, s: _TrackState) -> None:
         s.state, s.streak, s.t_first_suspect, s.peak, s.t_trigger = State.NORMAL, 0, None, 0.0, None
+        s.n_upright = s.n_unclear = 0
 
     def _fire(self, track_id: int, s: _TrackState, t: float) -> FallEvent:
         s.state, s.t_alert, s.t_trigger = State.ALERT, t, None
         return FallEvent(track_id, t, s.peak, s.t_first_suspect, self.camera_id)
 
+    def _check_lying(self, track_id: int, s: _TrackState, t: float, lying: Optional[bool]) -> Optional[FallEvent]:
+        if lying:
+            return self._fire(track_id, s, t)
+        if lying is None:
+            s.n_unclear += 1
+        else:
+            s.n_upright += 1
+        if t - s.t_trigger >= self.cfg.lying_confirm_s:
+            if s.n_upright > s.n_unclear:
+                self._reset(s)
+                return None
+            return self._fire(track_id, s, t)
+        return None
+
+    def lost(self, track_id: int, t: float) -> Optional[FallEvent]:
+        """Track sắp bị xóa vì không còn thấy người. Đang chờ tư thế nằm mà mất dấu (ngã khuất sau đồ vật, ra mép
+        khung) → vẫn báo, trừ khi trước đó chủ yếu thấy thân thẳng."""
+        s = self.tracks.get(track_id)
+        if s is None or s.t_trigger is None or self.cfg.lying_confirm_s <= 0 or s.n_upright > s.n_unclear:
+            return None
+        return self._fire(track_id, s, t)
+
     def update(self, track_id: int, t: float, p: Optional[float],
-               unknown: bool = False, upright: Optional[bool] = None) -> Optional[FallEvent]:
+               unknown: bool = False, upright: Optional[bool] = None,
+               lying: Optional[bool] = None) -> Optional[FallEvent]:
         """Cập nhật với một lượt suy luận. p=None hoặc unknown=True → UNKNOWN.
-        upright: người đang đứng thẳng ở cuối window (chỉ dùng khi confirm_s > 0)."""
+        upright: người đang đứng thẳng ở cuối window (chỉ dùng khi confirm_s > 0).
+        lying: True = thân nằm ngang, False = thân thẳng, None = không rõ (chỉ dùng khi lying_confirm_s > 0)."""
         s = self.tracks.setdefault(track_id, _TrackState())
         c = self.cfg
 
@@ -103,6 +135,13 @@ class EventEngine:
             else:
                 s.last_p = p or 0.0
                 return None
+
+        # Đang chờ thấy tư thế nằm
+        if s.t_trigger is not None and c.lying_confirm_s > 0:
+            if not unknown and p is not None:
+                s.last_p = p
+                s.peak = max(s.peak, p)
+            return self._check_lying(track_id, s, t, lying)
 
         # Đang chờ xác nhận sau ngã
         if s.t_trigger is not None:
@@ -128,6 +167,9 @@ class EventEngine:
                 s.t_first_suspect = t
             s.state = State.SUSPECT
             if s.streak >= c.confirm_k:
+                if c.lying_confirm_s > 0:
+                    s.t_trigger, s.n_upright, s.n_unclear = t, 0, 0
+                    return self._check_lying(track_id, s, t, lying)
                 if c.confirm_s > 0:
                     s.t_trigger = t         # giữ SUSPECT, chờ xác nhận
                     return None
@@ -162,6 +204,18 @@ def run_engine(times, probs, unknown=None, cfg: EngineConfig | None = None,
         if ev:
             out.append(ev)
     return out
+
+
+def is_lying(x: np.ndarray, cfg: EngineConfig, n_last: int = 5) -> Optional[bool]:
+    """x: [T, 62] đặc trưng thô → True nếu thân nằm ngang ở cuối window (trung vị góc thân của các frame hợp lệ
+    trong n_last frame cuối ≥ lying_angle), False nếu thân còn thẳng, None nếu không thấy vai/hông."""
+    from src.features.window import FEATURE_NAMES as F
+    last = x[-n_last:]
+    last = last[last[:, F.index("frame_valid")] > 0.5]
+    if not len(last):
+        return None
+    ang = np.degrees(np.abs(np.arctan2(last[:, F.index("trunk_sin")], last[:, F.index("trunk_cos")])))
+    return bool(np.median(ang) >= cfg.lying_angle)
 
 
 def is_upright(x: np.ndarray, cfg: EngineConfig, n_last: int = 3) -> np.ndarray:

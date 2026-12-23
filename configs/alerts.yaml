@@ -13,10 +13,17 @@ engine:
   confirm_k: 3
   cooldown_s: 10
   reset_threshold: 0.5
+  # Chỉ báo khi thấy thân nằm ngang (≥ lying_angle độ) trong vòng lying_confirm_s giây kể từ lúc nghi ngã.
+  # Ngồi bệt/ngồi xổm (thân thẳng) → không báo. Mất khung xương → vẫn báo. Đặt lying_confirm_s: 0 để tắt.
+  lying_confirm_s: 3.0
+  lying_angle: 40
 
 tracker:
   iou_thr: 0.25
   ttl_s: 2.0
+  new_conf: 0.5                 # độ tin cậy tối thiểu để coi là người mới (quần áo treo thường 0,3–0,5)
+  min_move: 0.25                # vật chưa từng di chuyển ≥ 25% chiều cao khung thì không được báo ngã (0 = tắt)...
+  sure_conf: 0.6                # ...trừ khi YOLO chắc chắn là người (trung vị độ tin cậy ≥ mức này)
   type: iou                     # iou | bytetrack | botsort — so sánh: reports/metrics/tracking_eval.csv
 
 privacy:

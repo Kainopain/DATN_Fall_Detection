@@ -363,6 +363,26 @@ Kết quả:
 
 Trong vận hành thật, camera quay liên tục nên không gặp giới hạn này.
 
+**Bộ lọc báo nhầm khi chạy thật (24/12/2026)** (`configs/alerts.yaml`: `lying_confirm_s`, `lying_angle`, `new_conf`, `min_move`, `sure_conf`)
+
+Lần chạy webcam thật đầu tiên (phòng ở, gần 8 phút, không có ca ngã) cho **10 báo nhầm**: 8 lần do ngồi bệt/ngồi xổm trên sàn, 2 lần do YOLO nhận quần áo treo là người. Góc thân trong 8 ảnh ngồi là 0–36°.
+
+- **Xác nhận tư thế nằm:** sau khi nghi ngã, chỉ báo khi thân nghiêng ≥ 40° trong vòng 3 s. Thân còn thẳng thì hủy; mất khung xương hoặc mất dấu người thì vẫn báo.
+- **Lọc vật thể:** người mới phải có độ tin cậy ≥ 0,5; vật chưa từng di chuyển và có độ tin cậy trung vị < 0,6 thì không được báo.
+
+| UR Fall, pipeline realtime | Ca ngã được báo | Clip hết khi đang chờ xác nhận | ADL báo nhầm |
+|---|---|---|---|
+| Train+val, trước | 22/25 | — | 13/34 |
+| Train+val, sau | 20/25 | 2 | 12/34 |
+| Test, trước | 5/5 | — | 3/6 |
+| Test, sau | 4/5 | 1 | 1/6 |
+
+- Mô hình đã train trên một phần train+val, nên hai dòng đầu chỉ dùng để so trước/sau. Tập test chạy một lần sau khi chốt cấu hình.
+- Các ngưỡng độ tin cậy được chọn một phần từ chính cảnh webcam trên, nên chưa chứng minh được cho phòng khác.
+- Ba clip chờ xác nhận đều mất khung xương tại lúc ngã. Theo thiết kế, camera quay liên tục sẽ báo sau khoảng 2–3 s, nhưng các clip này quá ngắn để đo.
+- **Đánh đổi:** người ngã rồi kết thúc ở tư thế **ngồi, thân thẳng** sẽ không được báo.
+- Các bảng đánh giá offline (§3–§5) không dùng bộ lọc này.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.
@@ -403,7 +423,7 @@ Tab "Đánh giá" (`/api/evaluation/run`) chạy lại mô hình đang dùng tr�
   - `scripts/eval_recordings.py` chạy lại pipeline và báo ngã bắt được, clip bị báo nhầm, **FA/giờ**.
   - Hướng dẫn quay an toàn: `docs/kich_ban_quay.md`.
   - Clip tự quay **chỉ dùng kiểm thử/demo**, không dùng để huấn luyện hay chỉnh ngưỡng.
-- **Kiểm thử tự động:** 53 test (`tests/`), tất cả đạt.
+- **Kiểm thử tự động:** 56 test (`tests/`), tất cả đạt.
 
 ## 9. Đối chiếu tiêu chí nghiệm thu (mục 3.2)
 

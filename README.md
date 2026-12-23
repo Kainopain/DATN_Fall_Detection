@@ -107,7 +107,7 @@ python scripts/make_figures.py                         # reports/figures + error
 python scripts/make_notebooks.py                       # notebooks/01..03 (đã chạy sẵn kết quả)
 python scripts/robustness_test.py                      # kiểm thử lỗi nguồn + điều kiện khó (mục 16.4)
 python scripts/eval_tracking.py                         # so sánh tracker IoU / ByteTrack / BoT-SORT
-python -m pytest -q                                    # 53 unit test
+python -m pytest -q                                    # 56 unit test
 # Hoặc chạy cả chuỗi (≈ 5 giờ CPU, log ở reports/logs/): powershell -File run_all.ps1
 ```
 

@@ -13,7 +13,7 @@ from typing import Optional
 
 import numpy as np
 
-from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, is_upright
+from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, is_lying, is_upright
 from src.features.window import window_features
 from src.pose.estimator import PoseEstimator
 from src.pose.tracker import ExternalIdTracker, IoUTracker
@@ -79,6 +79,8 @@ class FallPipeline:
     max_gap: int = 3
     buffers: dict[int, _Buffer] = field(default_factory=dict)
     tracker_kind: str = "iou"   # "iou" | "bytetrack" | "botsort" (mục 12.3)
+    min_move: float = 0.0       # track chưa từng di chuyển ≥ min_move × chiều cao bbox → không báo ngã (0 = tắt)
+    sure_conf: float = 0.6      # …trừ khi YOLO chắc chắn là người (trung vị độ tin cậy ≥ mức này)
 
     @classmethod
     def from_config(cls, cfg: dict, pose_cfg: dict) -> "FallPipeline":
@@ -93,10 +95,11 @@ class FallPipeline:
         tr = cfg.get("tracker", {})
         pre = clf.cfg["preprocess"]
         kind = tr.get("type", "iou")
-        trk = IoUTracker(tr.get("iou_thr", 0.25), tr.get("ttl_s", 2.0)) if kind == "iou" \
+        trk = IoUTracker(tr.get("iou_thr", 0.25), tr.get("ttl_s", 2.0), tr.get("new_conf", 0.0)) if kind == "iou" \
             else ExternalIdTracker(tr.get("ttl_s", 2.0))
         return cls(clf, pose, EventEngine(EngineConfig.from_dict(eng_cfg), cfg.get("camera_id", "cam0")),
-                   trk, pre.get("conf_thr", 0.3), pre.get("max_gap", 3), tracker_kind=kind)
+                   trk, pre.get("conf_thr", 0.3), pre.get("max_gap", 3), tracker_kind=kind,
+                   min_move=float(tr.get("min_move", 0.0)), sure_conf=float(tr.get("sure_conf", 0.6)))
 
     @property
     def window(self) -> int:
@@ -128,11 +131,15 @@ class FallPipeline:
         wf = window_features(np.stack(b.kp), np.stack(b.conf), np.array(b.t),
                              self.conf_thr, self.max_gap)
         unknown = wf.valid_ratio < self.classifier.min_valid
+        tr = self.tracker.tracks.get(tid)
+        if self.min_move > 0 and tr is not None and not tr.is_person(self.sure_conf):
+            unknown = True      # vật đứng yên + độ tin cậy thấp (quần áo treo…) → chưa coi là người
         p = None if unknown else self.classifier(wf.x)
         b.last_p, b.last_unknown = p, unknown
         before = self.engine.state_of(tid).value
         up = bool(is_upright(wf.x, self.engine.cfg)) if self.engine.cfg.confirm_s > 0 else None
-        ev = self.engine.update(tid, t, p, unknown, up)
+        lying = is_lying(wf.x, self.engine.cfg) if self.engine.cfg.lying_confirm_s > 0 else None
+        ev = self.engine.update(tid, t, p, unknown, up, lying)
         if suspects is not None and before == "NORMAL" and self.engine.state_of(tid).value == "SUSPECT":
             suspects.append(SuspectEvent(tid, t, float(p)))
         return ev, (self.classifier.last_latency_ms or 0.0) if p is not None else 0.0
@@ -147,13 +154,19 @@ class FallPipeline:
             pairs = self.pose.track(frame, f"{self.tracker_kind}.yaml")
             t1 = time.perf_counter()
             assigned, removed = self.tracker.update_ids(pairs, t)
-        for tid in removed:
-            self.buffers.pop(tid, None)
-            self.engine.drop_track(tid)
+        if self.min_move > 0:
+            for tid, d in assigned:
+                self.tracker.tracks[tid].note_motion(self.min_move, d.score)
         events: list[FallEvent] = []
         suspects: list[SuspectEvent] = []
         views: list[TrackView] = []
         cls_ms = 0.0
+        for tid in removed:
+            ev = self.engine.lost(tid, t)
+            if ev:
+                events.append(ev)
+            self.buffers.pop(tid, None)
+            self.engine.drop_track(tid)
         # Track còn sống nhưng frame này không thấy người → mẫu thiếu (giống offline: conf=0)
         seen = {tid for tid, _ in assigned}
         for tid in list(self.tracker.tracks):

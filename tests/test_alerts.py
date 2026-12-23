@@ -110,3 +110,53 @@ def test_db_events_and_auth(tmp_path):
     tok = db.check_login("admin", "secret123")
     assert db.session_user(tok)["role"] == "admin"
     assert len(db.purge_older_than(1)) == 1  # sự kiện cũ bị xóa theo thời hạn lưu
+
+
+# ---------- xác nhận tư thế nằm (lying_confirm_s) + lọc vật đứng yên
+def _lying_engine():
+    from src.alerts.event_engine import EngineConfig, EventEngine
+    return EventEngine(EngineConfig(threshold=0.9, confirm_k=1, lying_confirm_s=3.0))
+
+
+def _feed(eng, seq):
+    """seq: [(p, lying)] mỗi 0,3 s → thời điểm báo."""
+    return [round(i * 0.3, 1) for i, (p, ly) in enumerate(seq) if eng.update(1, i * 0.3, p, p is None, None, ly)]
+
+
+def test_sitting_upright_never_alerts_but_lying_alerts_at_once():
+    assert _feed(_lying_engine(), [(0.99, False)] * 40) == []
+    assert _feed(_lying_engine(), [(0.1, False), (0.99, True)]) == [0.3]
+    assert _feed(_lying_engine(), [(0.99, False), (0.99, False), (0.5, True)]) == [0.6]
+
+
+def test_pose_lost_after_trigger_still_alerts():
+    assert _feed(_lying_engine(), [(0.99, None)] + [(None, None)] * 11) != []
+    e = _lying_engine()
+    e.update(1, 0.0, 0.99, False, None, None)
+    assert e.lost(1, 2.0) is not None          # biến mất khỏi khung khi đang chờ
+    e = _lying_engine()
+    e.update(1, 0.0, 0.99, False, None, False)
+    assert e.lost(1, 2.0) is None              # đang ngồi thẳng rồi đi khỏi khung
+
+
+def test_static_object_is_not_a_moving_person():
+    import numpy as np
+    from src.pose.estimator import PoseDetection
+    from src.pose.tracker import IoUTracker
+
+    def run(boxes, score=0.9):
+        trk = IoUTracker(new_conf=0.5)
+        for i, b in enumerate(boxes):
+            d = PoseDetection(np.array(b, np.float32), score, np.zeros((17, 2)), np.zeros(17))
+            for tid, _ in trk.update([d], i * 0.1)[0]:
+                trk.tracks[tid].note_motion(0.25, score)
+        return [t.moved for t in trk.tracks.values()]
+
+    rng = np.random.default_rng(0)
+    assert run([np.array([300, 100, 360, 300]) + rng.normal(0, 4, 4) for _ in range(300)]) == [False]  # áo treo
+    assert run([[100 + 5 * i, 100, 160 + 5 * i, 300] for i in range(30)]) == [True]                    # người đi
+    assert run([[100, 100 + 6 * i, 160, 300] for i in range(25)]) == [True]                            # ngã tại chỗ
+    from src.pose.tracker import Track
+    assert Track(1, None, 0.0, scores=[0.8] * 5).is_person(0.6)          # đứng yên nhưng chắc chắn là người
+    assert not Track(1, None, 0.0, scores=[0.45] * 5).is_person(0.6)
+    assert run([[300, 100, 360, 300]] * 20, score=0.4) == []                                           # tin cậy thấp
