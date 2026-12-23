@@ -16,7 +16,7 @@ engine:
   # Chỉ báo khi thấy thân nằm ngang (≥ lying_angle độ) trong vòng lying_confirm_s giây kể từ lúc nghi ngã.
   # Ngồi bệt/ngồi xổm (thân thẳng) → không báo. Mất khung xương → vẫn báo. Đặt lying_confirm_s: 0 để tắt.
   lying_confirm_s: 3.0
-  lying_angle: 40
+  lying_angle: 50
   lying_shrink: 0.5             # ngã về phía/ra xa camera: chiều cao thân trong ảnh còn ≤ 50% cũng coi là nằm...
   shrink_drop_speed: 2.0        # ...nếu vai vừa hạ nhanh ≥ mức này (thân/giây); ngồi xổm chồm tới thì chậm hơn
   min_drop_speed: 1.25          # vai hạ nhanh hơn mức này (thân/giây) → báo ngay; chậm hơn → coi là tự nằm xuống

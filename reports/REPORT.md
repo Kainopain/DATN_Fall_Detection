@@ -367,7 +367,7 @@ Trong vận hành thật, camera quay liên tục nên không gặp giới hạn
 
 Lần chạy webcam thật đầu tiên (phòng ở, gần 8 phút, không có ca ngã) cho **10 báo nhầm**: 8 lần do ngồi bệt/ngồi xổm trên sàn, 2 lần do YOLO nhận quần áo treo là người. Góc thân trong 8 ảnh ngồi là 0–36°.
 
-- **Xác nhận tư thế nằm:** sau khi nghi ngã, chỉ báo khi thân nghiêng ≥ 40° trong vòng 3 s. Thân còn thẳng thì hủy; mất khung xương hoặc mất dấu người thì vẫn báo.
+- **Xác nhận tư thế nằm:** sau khi nghi ngã, chỉ báo khi thân nghiêng ≥ 50° (ban đầu 40°) trong vòng 3 s. Thân còn thẳng thì hủy; mất khung xương hoặc mất dấu người thì vẫn báo.
 - **Lọc vật thể:** người mới phải có độ tin cậy ≥ 0,5; vật chưa từng di chuyển và có độ tin cậy trung vị < 0,6 thì không được báo.
 
 | UR Fall, pipeline realtime | Ca ngã được báo | Clip hết khi đang chờ xác nhận | ADL báo nhầm |
@@ -378,17 +378,20 @@ Lần chạy webcam thật đầu tiên (phòng ở, gần 8 phút, không có c
 | Test, sau | 4/5 | 1 | 1/6 |
 | Train+val, sau khi bổ sung tốc độ + thân ngắn lại | 21/25 | 1 | 10/34 |
 | Test, sau khi bổ sung | 4/5 | 1 | 1/6 |
-| Train+val, bản cuối (tốc độ theo thời gian thật) | 21/25 | 1 | 11/34 |
+| Train+val, tốc độ theo thời gian thật | 21/25 | 1 | 11/34 |
+| Test, tốc độ theo thời gian thật | 4/5 | 1 | 1/6 |
+| Train+val, bản cuối (góc nằm 50°) | 21/25 | 1 | 9/34 |
 | Test, bản cuối | 4/5 | 1 | 1/6 |
 
-- Mô hình đã train trên một phần train+val, nên hai dòng đầu chỉ dùng để so trước/sau. Tập test chạy một lần cho mỗi phiên bản bộ lọc (ba lần tổng cộng), không dùng để chọn ngưỡng.
+- Mô hình đã train trên một phần train+val, nên hai dòng đầu chỉ dùng để so trước/sau. Tập test chạy một lần cho mỗi phiên bản bộ lọc (bốn lần tổng cộng), không dùng để chọn ngưỡng.
 - Các ngưỡng độ tin cậy được chọn một phần từ chính cảnh webcam trên, nên chưa chứng minh được cho phòng khác.
 - Các clip chờ xác nhận đều mất khung xương tại lúc ngã. Theo thiết kế, camera quay liên tục sẽ báo sau khoảng 2–3 s, nhưng các clip này quá ngắn để đo.
 - **Bổ sung sau lần thử webcam thứ hai** (nằm từ từ bị báo; ngồi rồi ngã ngửa không được báo):
   - *Thân ngắn lại:* ngã về phía hoặc ra xa camera thì thân trong ảnh ngắn lại chứ không nghiêng. Chiều cao thân còn ≤ 50% cũng coi là nằm, với điều kiện vai vừa hạ ≥ 2,0 thân/giây.
-  - *Tốc độ hạ vai:* từ 1,25 thân/giây trở lên thì báo ngay. Chậm hơn thì coi là tự nằm xuống, chỉ báo khi nằm quá 30 s. Tính trên FallVision train+val (2 357 ca ngã): 1 094 ca (46%) được báo ngay, 379 ca (16%) thuộc nhóm chậm nên cảnh báo bị trễ, 162 ca hết clip khi đang chờ, 238 ca bị coi là thân còn thẳng, 484 ca mô hình không nghi ngã.
+  - *Tốc độ hạ vai:* từ 1,25 thân/giây trở lên thì báo ngay. Chậm hơn thì coi là tự nằm xuống, chỉ báo khi nằm quá 30 s. Với cấu hình cuối, tính trên FallVision train+val (2 357 ca ngã): 1 063 ca (45%) được báo ngay, 351 ca (15%) thuộc nhóm chậm nên cảnh báo bị trễ, 168 ca hết clip khi đang chờ, 290 ca bị coi là thân còn thẳng, 485 ca mô hình không nghi ngã.
   - *Trạng thái nghỉ:* người ngồi sàn có p cao liên tục làm máy trạng thái kẹt ở COOLDOWN và bỏ qua cú ngã sau. Giờ thấy thân thẳng lại là theo dõi tiếp.
 - **Lần thử webcam thứ ba** (ngồi xổm quay mặt vào camera bị báo): chồm người tới trước cũng làm thân ngắn lại trong ảnh, và tốc độ bị tính cao hơn thực tế khi máy chạy dưới 10 FPS (đo được khoảng 6–7 FPS lúc dùng pin). Đã tính tốc độ theo timestamp thật và thêm điều kiện 2,0 thân/giây ở trên.
+- **Lần thử webcam thứ tư** (5 báo nhầm trong khoảng 3 phút): 3 lần là ngồi xổm nhìn từ bên hông, thân nghiêng 37–41°, sát mốc 40°. Nâng mốc lên 50°. Đã thử thêm tiêu chí "vai cao hơn cổ chân bao nhiêu" nhưng không tốt hơn nên không dùng.
 - **Đánh đổi:** người ngã rồi kết thúc ở tư thế **ngồi, thân thẳng** sẽ không được báo.
 - Các bảng đánh giá offline (§3–§5) không dùng bộ lọc này.
 
