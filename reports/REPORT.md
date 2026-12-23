@@ -7,7 +7,7 @@ Mọi số liệu được sinh tự động bởi `scripts/` và lưu trong `re
 - `reports/urfall_only/`: bản thử chỉ dùng UR Fall.
 - `reports/fallvision_v1/` và `models/gru/fallvision_v1/`: lượt chạy trước khi áp dụng mục 13.1 README.
 
-> **Ghi chú về Python 3.11.** README yêu cầu Python 3.11. Các lượt đầu chạy trên 3.10.11 (môi trường cũ giữ ở `.venv310`). Lượt cuối chạy lại toàn bộ trên 3.11.9; mọi số liệu dưới đây đều thuộc lượt này.
+> **Ghi chú về Python 3.11.** README yêu cầu Python 3.11. Các lượt đầu chạy trên 3.10.11. Lượt cuối chạy lại toàn bộ trên 3.11.9; mọi số liệu dưới đây đều thuộc lượt này.
 
 ## 1. Tóm tắt
 
