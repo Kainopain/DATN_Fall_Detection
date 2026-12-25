@@ -29,3 +29,5 @@ models/pose/*.pt
 # mật khẩu / token
 .env
 .env.*
+# So do ma nguon do graphify sinh ra
+graphify-out/
