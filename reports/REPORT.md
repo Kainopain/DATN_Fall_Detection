@@ -395,6 +395,26 @@ Lần chạy webcam thật đầu tiên (phòng ở, gần 8 phút, không có c
 - **Đánh đổi:** người ngã rồi kết thúc ở tư thế **ngồi, thân thẳng** sẽ không được báo.
 - Các bảng đánh giá offline (§3–§5) không dùng bộ lọc này.
 
+**Phải nằm yên mới báo (25/12/2026)** (`lying_hold_s: 1.5`, `lost_drop_speed: 2.0`; `scripts/eval_hold.py`, `reports/metrics/hold_*.csv`)
+
+Trong 38 cảnh báo lưu từ webcam, mọi p đều ≥ 0,99, nên nâng θ không lọc được. Hai thay đổi:
+- Thấy nằm rồi còn phải nằm yên thêm 1,5 s. Chiều cao thân được so với mốc **trước** cú ngã, để vẫn nhận ra người ngã dọc theo hướng camera.
+- Mất khung xương thì chỉ báo khi đo được vai vừa hạ ≥ 2,0 thân/giây (trước đây luôn báo).
+
+Phát lại pose đã lưu, giữ frame cuối thêm 5 s (giả định người nằm yên, vì clip hết ngay sau cú ngã):
+
+| Tập | Ngã bắt được, trước → sau | Báo nhầm, trước → sau |
+|---|---|---|
+| UR Fall train+val (dùng để chọn) | 25/25 → 25/25 | 9/34 → 5/34 |
+| FallVision train+val, mẫu 300 + 300 clip (dùng để chọn) | 176/300 → 154/300 | 1/300 → 1/300 |
+| UR Fall test | 5/5 → 5/5 | 1/6 → 0/6 |
+| FallVision test | 437/535 → 421/535 | 1/274 → 1/274 |
+
+- Chạy cả YOLO trên video UR Fall test: 5/5 và 0/6 khi giữ hình cuối 5 s; chỉ **1/5** nếu không giữ, vì clip hết trước khi đủ 1,5 s.
+- Đánh đổi: cảnh báo trễ thêm khoảng 1,5 s, và mất một phần recall trên FallVision. Người ngã rồi đứng dậy ngay sẽ không được báo.
+- Mô hình đã train trên một phần train+val, nên các dòng train+val chỉ dùng để so trước/sau.
+- **Chưa đo trên webcam thật.** Các bộ dữ liệu này có ít cảnh ngồi xổm lâu, là nguồn báo nhầm chính ở webcam.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.

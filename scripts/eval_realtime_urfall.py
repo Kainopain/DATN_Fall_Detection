@@ -20,9 +20,21 @@ from src.inference.pipeline import FallPipeline  # noqa: E402
 from src.pose.offline import video_frames  # noqa: E402
 
 
+def padded(path, pad: float):
+    t, img = 0.0, None
+    for t, img in video_frames(path):
+        yield t, img
+    if img is not None:
+        for i in range(int(pad * 10)):
+            yield t + 0.1 * (i + 1), img
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-dirs", nargs="+", default=["models/gru/latest"])
+    ap.add_argument("--pad", type=float, default=0.0,
+                    help="giữ hình cuối thêm ... giây (camera thật quay liên tục, clip UR Fall hết ngay sau cú ngã)")
+    ap.add_argument("--out", default="realtime_urfall_compare.csv")
     a = ap.parse_args()
     pose_cfg = load_yaml("dataset")["pose"]
     vids = test_videos()
@@ -38,7 +50,7 @@ def main() -> None:
         for v in vids:
             pipe.reset()
             last, n_alerts, first, n_proc, t0 = -1e9, 0, None, 0, time.time()
-            for t, img in video_frames(v):
+            for t, img in padded(v, a.pad):
                 if t - last < 0.8 / fps:
                     continue
                 last = t
@@ -58,7 +70,7 @@ def main() -> None:
             print(f"   {v.stem}: {n_alerts} cảnh báo → {outcome}", flush=True)
         n_adl = sum(1 for v in vids if not v.stem.startswith("fall"))
         print(f"   TỔNG: bắt {tp}/{tp + fn} ngã, báo nhầm {fp_clips}/{n_adl} ADL", flush=True)
-    out = ROOT / "reports" / "metrics" / "realtime_urfall_compare.csv"
+    out = ROOT / "reports" / "metrics" / a.out
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()

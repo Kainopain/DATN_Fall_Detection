@@ -20,6 +20,8 @@ engine:
   lying_shrink: 0.5             # ngã về phía/ra xa camera: chiều cao thân trong ảnh còn ≤ 50% cũng coi là nằm...
   shrink_drop_speed: 2.0        # ...nếu vai vừa hạ nhanh ≥ mức này (thân/giây); ngồi xổm chồm tới thì chậm hơn
   min_drop_speed: 1.25          # vai hạ nhanh hơn mức này (thân/giây) → báo ngay; chậm hơn → coi là tự nằm xuống
+  lying_hold_s: 1.5             # thấy nằm rồi phải nằm yên thêm 1,5 giây mới báo (cúi/chồm người thoáng qua → không báo)
+  lost_drop_speed: 2.0          # mất khung xương: chỉ báo nếu đo được vai vừa hạ ≥ mức này (thân/giây); 0 = luôn báo
   slow_lying_s: 30              # tự nằm xuống nhưng nằm quá 30 giây thì vẫn báo (0 = không bao giờ báo)
 
 tracker:

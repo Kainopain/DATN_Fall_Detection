@@ -1,0 +1,12 @@
+model_dir,threshold,confirm_k,clip,n_alerts,first_alert_s,outcome,frames_processed,ms_per_frame
+models/gru/latest,0.99,1,adl-02,0,,TN,110,65.4
+models/gru/latest,0.99,1,adl-03,0,,TN,110,49.7
+models/gru/latest,0.99,1,adl-09,0,,TN,100,49.7
+models/gru/latest,0.99,1,adl-14,0,,TN,129,50.1
+models/gru/latest,0.99,1,adl-34,0,,TN,114,49.6
+models/gru/latest,0.99,1,adl-39,0,,TN,140,49.9
+models/gru/latest,0.99,1,fall-05,1,4.9,TP,101,47.8
+models/gru/latest,0.99,1,fall-17,1,4.33,TP,82,49.6
+models/gru/latest,0.99,1,fall-24,1,3.27,TP,70,49.5
+models/gru/latest,0.99,1,fall-26,1,3.4,TP,71,48.2
+models/gru/latest,0.99,1,fall-28,1,3.47,TP,72,47.8
