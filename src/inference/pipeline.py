@@ -13,7 +13,7 @@ from typing import Optional
 
 import numpy as np
 
-from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, is_upright, posture
+from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, is_upright, posture, still_down, torso_height
 from src.features.window import window_features
 from src.pose.estimator import PoseEstimator
 from src.pose.tracker import ExternalIdTracker, IoUTracker
@@ -67,6 +67,7 @@ class _Buffer:
     since_infer: int = 0
     last_p: Optional[float] = None
     last_unknown: bool = False
+    ref_h: Optional[float] = None   # chiều cao thân (pixel) trước cú ngã đang chờ xác nhận
 
 
 @dataclass
@@ -139,7 +140,13 @@ class FallPipeline:
         before = self.engine.state_of(tid).value
         up = bool(is_upright(wf.x, self.engine.cfg)) if self.engine.cfg.confirm_s > 0 else None
         lying, speed = posture(wf.x, np.array(b.t), self.engine.cfg) if self.engine.cfg.lying_confirm_s > 0 else (None, None)
+        if self.engine.holding(tid):
+            lying = still_down(np.stack(b.kp), np.stack(b.conf), b.ref_h, self.engine.cfg, self.conf_thr)
+        was_holding = self.engine.holding(tid)
         ev = self.engine.update(tid, t, p, unknown, up, lying, speed)
+        if self.engine.holding(tid) and not was_holding:
+            h, _ = torso_height(np.stack(b.kp), np.stack(b.conf), self.conf_thr)
+            b.ref_h = None if np.isnan(h).all() else float(np.nanpercentile(h, 90))
         if suspects is not None and before == "NORMAL" and self.engine.state_of(tid).value == "SUSPECT":
             suspects.append(SuspectEvent(tid, t, float(p)))
         return ev, (self.classifier.last_latency_ms or 0.0) if p is not None else 0.0

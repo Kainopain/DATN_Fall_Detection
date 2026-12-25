@@ -14,6 +14,7 @@
 - Bước xác nhận tư thế nằm (lying_confirm_s > 0, bật trong configs/alerts.yaml): đủ k lượt mà thân đã nằm
   ngang → ALERT ngay. Chưa nằm → giữ SUSPECT và chờ; thấy nằm lúc nào báo lúc đó. Hết giờ chờ: thấy rõ thân
   còn thẳng (ngồi bệt, ngồi xổm) → về NORMAL; phần lớn thời gian mất pose → vẫn ALERT (thà báo nhầm hơn bỏ sót).
+  lying_hold_s > 0: thấy nằm rồi còn phải nằm yên thêm lying_hold_s giây; ngồi/đứng lại trong lúc đó → về NORMAL.
   Nằm xuống TỪ TỪ (vai hạ chậm hơn min_drop_speed) → chưa báo; nằm yên quá slow_lying_s giây mới báo.
 """
 from __future__ import annotations
@@ -46,6 +47,8 @@ class EngineConfig:
     lying_shrink: float = 0.5     #        hoặc chiều cao thân còn ≤ ... lần lúc ngồi/đứng (ngã về phía/ra xa camera)
     shrink_drop_speed: float = 2.0  #      nhưng chỉ khi vai vừa hạ ≥ ... thân/giây (ngồi xổm chồm tới cũng làm thân ngắn lại)
     min_drop_speed: float = 0.0   # vai hạ ≥ ... thân/giây mới coi là ngã (0 = không xét tốc độ)
+    lying_hold_s: float = 0.0     # thấy nằm rồi phải giữ nguyên thêm ... giây mới báo (0 = báo ngay)
+    lost_drop_speed: float = 0.0  # mất khung xương lúc chờ: chỉ báo nếu ĐO ĐƯỢC vai vừa hạ ≥ ... thân/giây (0 = luôn báo)
     slow_lying_s: float = 30.0    # nằm xuống từ từ rồi nằm quá ... giây thì vẫn báo (0 = không bao giờ)
 
     @classmethod
@@ -73,7 +76,9 @@ class _TrackState:
     t_trigger: Optional[float] = None   # đang chờ xác nhận từ lúc này
     n_upright: int = 0                  # số lượt thấy thân thẳng / không rõ trong lúc chờ tư thế nằm
     n_unclear: int = 0
+    v_max: Optional[float] = None       # tốc độ hạ vai lớn nhất đo được quanh lúc nghi ngã
     speeds: list = field(default_factory=list)   # tốc độ hạ vai của 2 window gần nhất
+    t_down: Optional[float] = None      # đã thấy nằm sau cú hạ nhanh, đang chờ xem có nằm yên không
     t_slow: Optional[float] = None      # nằm xuống từ từ, tính từ lúc này
 
 
@@ -89,6 +94,11 @@ class EventEngine:
     def drop_track(self, track_id: int) -> None:
         self.tracks.pop(track_id, None)
 
+    def holding(self, track_id: int) -> bool:
+        """Đã thấy nằm, đang chờ đủ lying_hold_s."""
+        s = self.tracks.get(track_id)
+        return s is not None and s.t_down is not None
+
     def pending(self, track_id: int) -> bool:
         s = self.tracks.get(track_id)
         return s is not None and s.t_trigger is not None
@@ -96,10 +106,10 @@ class EventEngine:
     def _reset(self, s: _TrackState) -> None:
         s.state, s.streak, s.t_first_suspect, s.peak, s.t_trigger = State.NORMAL, 0, None, 0.0, None
         s.n_upright = s.n_unclear = 0
-        s.t_slow = None
+        s.t_slow = s.t_down = s.v_max = None
 
     def _fire(self, track_id: int, s: _TrackState, t: float) -> FallEvent:
-        s.state, s.t_alert, s.t_trigger, s.t_slow = State.ALERT, t, None, None
+        s.state, s.t_alert, s.t_trigger, s.t_slow, s.t_down = State.ALERT, t, None, None, None
         return FallEvent(track_id, t, s.peak, s.t_first_suspect, self.camera_id)
 
     def _fast(self, s: _TrackState) -> bool:
@@ -107,16 +117,36 @@ class EventEngine:
         known = [v for v in s.speeds if v is not None]
         return not known or max(known) >= self.cfg.min_drop_speed
 
+    def _lost_ok(self, s: _TrackState) -> bool:
+        """Không thấy rõ tư thế: có đủ bằng chứng là vừa ngã không."""
+        return self.cfg.lost_drop_speed <= 0 or (s.v_max is not None and s.v_max >= self.cfg.lost_drop_speed)
+
     def _check_lying(self, track_id: int, s: _TrackState, t: float, lying: Optional[bool]) -> Optional[FallEvent]:
         c = self.cfg
+        known = [v for v in s.speeds + [s.v_max] if v is not None]
+        s.v_max = max(known) if known else None
         if s.t_slow is not None:                # đã nằm xuống từ từ
             if lying is False:
                 self._reset(s)                  # ngồi/đứng dậy
             elif c.slow_lying_s > 0 and t - s.t_slow >= c.slow_lying_s:
                 return self._fire(track_id, s, t)
             return None
+        if s.t_down is not None:                # đã thấy nằm: đếm lượt còn nằm / mất pose so với lượt thân thẳng
+            if lying is False:
+                s.n_upright += 1
+            else:
+                s.n_unclear += 1
+            if t - s.t_down >= c.lying_hold_s:
+                if s.n_upright >= s.n_unclear:
+                    self._reset(s)
+                    return None
+                return self._fire(track_id, s, t)
+            return None
         if lying:
             if self._fast(s):
+                if c.lying_hold_s > 0:
+                    s.t_down, s.n_upright, s.n_unclear = t, 0, 0
+                    return None
                 return self._fire(track_id, s, t)
             s.t_slow = t
             return None
@@ -125,7 +155,7 @@ class EventEngine:
         else:
             s.n_upright += 1
         if t - s.t_trigger >= c.lying_confirm_s:
-            if s.n_upright > s.n_unclear:
+            if s.n_upright > s.n_unclear or not self._lost_ok(s):
                 self._reset(s)
             elif self._fast(s):
                 return self._fire(track_id, s, t)
@@ -138,7 +168,7 @@ class EventEngine:
         khung) → vẫn báo, trừ khi trước đó chủ yếu thấy thân thẳng."""
         s = self.tracks.get(track_id)
         if s is None or s.t_trigger is None or self.cfg.lying_confirm_s <= 0 or s.n_upright > s.n_unclear \
-                or s.t_slow is not None or not self._fast(s):
+                or s.t_slow is not None or not self._fast(s) or not self._lost_ok(s):
             return None
         return self._fire(track_id, s, t)
 
@@ -265,6 +295,30 @@ def posture(x: np.ndarray, t: np.ndarray, cfg: EngineConfig, n_last: int = 5) ->
     if not lying and torso > 1e-3 and b.any() and speed is not None and speed >= cfg.shrink_drop_speed:
         lying = bool(np.median(-sy[-n_last:][b]) / torso <= cfg.lying_shrink)
     return lying, speed
+
+
+def torso_height(kp: np.ndarray, conf: np.ndarray, conf_thr: float = 0.3) -> tuple[np.ndarray, np.ndarray]:
+    """kp: [T, 17, 2] pixel → (chiều cao dọc vai–hông, góc thân theo độ) mỗi frame; NaN khi không thấy đủ vai và hông."""
+    ok = (conf[:, [5, 6]].max(1) >= conf_thr) & (conf[:, [11, 12]].max(1) >= conf_thr)
+    def mid(i, j):
+        w = (conf[:, [i, j]] >= conf_thr)[..., None].astype(float)
+        return (np.nan_to_num(kp[:, [i, j]]) * w).sum(1) / np.maximum(w.sum(1), 1)
+    d = mid(11, 12) - mid(5, 6)
+    h, ang = d[:, 1].copy(), np.degrees(np.abs(np.arctan2(d[:, 0], d[:, 1])))
+    h[~ok], ang[~ok] = np.nan, np.nan
+    return h, ang
+
+
+def still_down(kp: np.ndarray, conf: np.ndarray, ref_h: Optional[float], cfg: EngineConfig,
+               conf_thr: float = 0.3, n_last: int = 5) -> Optional[bool]:
+    """Còn nằm không, so với chiều cao thân TRƯỚC khi ngã (ref_h, pixel). Cần mốc riêng vì sau ~2 s cả window đều là
+    lúc nằm, thân ngắn lại không còn gì để so (ngã về phía/ra xa camera). None = không thấy vai/hông."""
+    h, ang = torso_height(kp[-n_last:], conf[-n_last:], conf_thr)
+    if np.isnan(h).all():
+        return None
+    if np.nanmedian(ang) >= cfg.lying_angle:
+        return True
+    return bool(ref_h is not None and np.nanmedian(h) <= cfg.lying_shrink * ref_h)
 
 
 def is_upright(x: np.ndarray, cfg: EngineConfig, n_last: int = 3) -> np.ndarray:
