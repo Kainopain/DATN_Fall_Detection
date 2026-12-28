@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from app.pose_log import PoseLog
-from src.alerts.event_engine import EngineConfig, squatting
+from src.alerts.event_engine import EngineConfig, head_raised, squatting
 
 CFG = EngineConfig(squat_knee=0.4)
 
@@ -31,6 +31,15 @@ def test_lying_is_not_squat():
     assert not squatting(*body((0, 0), (30, 5), (100, 10), (130, 10), (170, 12)), CFG)   # nằm ngang
     assert not squatting(*body((0, 120), (0, 60), (0, 80), (0, 110), (0, 60)), CFG)      # đầu chúc về phía camera
     assert not squatting(*body((0, 0), (0, 30), (0, 70), (0, 90), (0, 120), width=4), CFG)   # nằm nghiêng, vai chồng nhau
+
+
+def test_side_squat_keeps_head_up():
+    cfg = EngineConfig(head_up=0.3)
+    side = body((20, 0), (0, 26), (55, 78), (10, 90), (30, 130), width=20)     # xổm nhìn từ bên hông, thân nghiêng ~47°
+    assert head_raised(*side, cfg)
+    assert not head_raised(*side, EngineConfig())                               # mặc định tắt
+    assert not head_raised(*body((0, 32), (0, 26), (55, 72), (10, 90), (30, 130), width=20), cfg)   # ngã: đầu ngang vai
+    assert not head_raised(*body((-30, 0), (0, 30), (100, 40), (130, 40), (170, 42), width=20), cfg)  # nằm ngang hẳn
 
 
 def test_pose_log_roundtrip(tmp_path):

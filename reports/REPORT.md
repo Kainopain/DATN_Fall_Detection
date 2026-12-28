@@ -443,6 +443,23 @@ Phát lại pose đã lưu, giữ frame cuối thêm 7 s:
 - FallVision test: 58/535 ca mô hình không hề nghi ngã; luật phía sau không cứu được các ca này.
 - `privacy.log_pose` lưu tọa độ khớp (không có hình) vào `data/app/pose_log`, tự xóa sau 7 ngày. Phát lại bằng `python scripts/replay_pose_log.py`.
 
+**Lọc ngồi xổm nhìn từ bên hông (28/12/2026, lần thử thứ hai trong ngày)** (`head_up: 0.3`)
+
+Bản có `squat_knee` chạy webcam khoảng 8 phút: 5 cảnh báo, 4 đúng, 1 báo nhầm (ngồi xổm nhìn từ bên hông, thân nghiêng 40–52°, sát mốc 50°). Phát lại nhật ký khung xương cho lại đúng 5 cảnh báo này.
+
+- **Dấu hiệu phân biệt:** người ngồi xổm vẫn ngẩng đầu cao hơn vai rõ rệt; ở cả 4 cảnh báo đúng, đầu ngang hoặc thấp hơn vai.
+- **Luật mới:** thân nghiêng ≤ 60° mà đầu cao hơn vai ≥ 30% chiều dài thân thì không coi là nằm.
+
+| Tập | Ngã bắt được, trước → sau | Báo nhầm, trước → sau |
+|---|---|---|
+| Nhật ký webcam 28/12 (dùng để thiết kế luật) | 4/4 → 4/4 cảnh báo đúng | 1 → 0 |
+| UR Fall train+val (dùng để chọn) | 25/25 → 25/25 | 5/34 → 5/34 |
+| FallVision train+val, mẫu 300 + 300 (dùng để chọn) | 174/300 → 172/300 | 1/300 → 1/300 |
+| UR Fall test | 5/5 → 5/5 | 0/6 → 0/6 |
+| FallVision test | 426/535 → 424/535 | 1/274 → 1/274 |
+
+Luật được thiết kế từ đúng một báo nhầm, nên kết quả webcam trên không phải kiểm chứng độc lập; cần một lần thử mới.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.

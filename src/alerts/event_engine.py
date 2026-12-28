@@ -48,6 +48,8 @@ class EngineConfig:
     shrink_drop_speed: float = 2.0  #      nhưng chỉ khi vai vừa hạ ≥ ... thân/giây (ngồi xổm chồm tới cũng làm thân ngắn lại)
     squat_knee: float = 0.0       # ngồi xổm nhìn từ phía trước: gối thấp hơn vai ≥ ... × chiều cao bộ xương → không coi là nằm (0 = tắt)
     squat_angle: float = 25.0     #        chỉ xét khi góc thân ≤ ... độ
+    head_up: float = 0.0          # ngồi xổm/ngồi nghiêng: đầu cao hơn vai ≥ ... × chiều dài thân → không coi là nằm (0 = tắt)
+    head_up_angle: float = 60.0   #        chỉ xét khi góc thân ≤ ... độ (nằm ngang hẳn thì bỏ qua luật này)
     min_drop_speed: float = 0.0   # vai hạ ≥ ... thân/giây mới coi là ngã (0 = không xét tốc độ)
     lying_hold_s: float = 0.0     # thấy nằm rồi phải giữ nguyên thêm ... giây mới báo (0 = báo ngay)
     lost_drop_speed: float = 0.0  # mất khung xương lúc chờ: chỉ báo nếu ĐO ĐƯỢC vai vừa hạ ≥ ... thân/giây (0 = luôn báo)
@@ -341,6 +343,21 @@ def squatting(kp: np.ndarray, conf: np.ndarray, cfg: EngineConfig, conf_thr: flo
             continue                        # hai vai chồng lên nhau: không quay mặt vào camera (nằm nghiêng dọc hướng nhìn)
         ang = np.degrees(np.abs(np.arctan2(hip[0] - sh[0], hip[1] - sh[1])))
         hits += bool(ang <= cfg.squat_angle and knee[1] - sh[1] >= cfg.squat_knee * max(np.ptp(ys), 1e-3))
+    return hits * 2 > len(k)
+
+
+def head_raised(kp: np.ndarray, conf: np.ndarray, cfg: EngineConfig, conf_thr: float = 0.3, n_last: int = 5) -> bool:
+    """Còn ngẩng đầu: đầu cao hơn vai rõ rệt trong khi thân chỉ nghiêng vừa phải (ngồi xổm nhìn từ bên hông, chồm tới).
+    Người ngã nằm sàn thì đầu ngang hoặc thấp hơn vai. Cần thấy đầu, vai, hông ở đa số frame cuối. kp: [T, 17, 2] pixel."""
+    if cfg.head_up <= 0:
+        return False
+    k, c = kp[-n_last:], conf[-n_last:]
+    ok = (c[:, [5, 6, 11, 12]] >= conf_thr).all(1) & (c[:, :5].max(1) >= conf_thr)
+    hits = 0
+    for q, w in zip(k[ok], c[ok]):
+        head, sh, hip = q[:5][w[:5] >= conf_thr].mean(0), q[[5, 6]].mean(0), q[[11, 12]].mean(0)
+        ang = np.degrees(np.abs(np.arctan2(hip[0] - sh[0], hip[1] - sh[1])))
+        hits += bool(ang <= cfg.head_up_angle and sh[1] - head[1] >= cfg.head_up * np.hypot(*(hip - sh)))
     return hits * 2 > len(k)
 
 
