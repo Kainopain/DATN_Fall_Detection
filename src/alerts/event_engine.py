@@ -46,6 +46,8 @@ class EngineConfig:
     lying_angle: float = 40.0     # "nằm": góc thân so với phương thẳng đứng ≥ ... (độ)
     lying_shrink: float = 0.5     #        hoặc chiều cao thân còn ≤ ... lần lúc ngồi/đứng (ngã về phía/ra xa camera)
     shrink_drop_speed: float = 2.0  #      nhưng chỉ khi vai vừa hạ ≥ ... thân/giây (ngồi xổm chồm tới cũng làm thân ngắn lại)
+    squat_knee: float = 0.0       # ngồi xổm nhìn từ phía trước: gối thấp hơn vai ≥ ... × chiều cao bộ xương → không coi là nằm (0 = tắt)
+    squat_angle: float = 25.0     #        chỉ xét khi góc thân ≤ ... độ
     min_drop_speed: float = 0.0   # vai hạ ≥ ... thân/giây mới coi là ngã (0 = không xét tốc độ)
     lying_hold_s: float = 0.0     # thấy nằm rồi phải giữ nguyên thêm ... giây mới báo (0 = báo ngay)
     lost_drop_speed: float = 0.0  # mất khung xương lúc chờ: chỉ báo nếu ĐO ĐƯỢC vai vừa hạ ≥ ... thân/giây (0 = luôn báo)
@@ -319,6 +321,27 @@ def still_down(kp: np.ndarray, conf: np.ndarray, ref_h: Optional[float], cfg: En
     if np.nanmedian(ang) >= cfg.lying_angle:
         return True
     return bool(ref_h is not None and np.nanmedian(h) <= cfg.lying_shrink * ref_h)
+
+
+def squatting(kp: np.ndarray, conf: np.ndarray, cfg: EngineConfig, conf_thr: float = 0.3, n_last: int = 5) -> bool:
+    """Ngồi xổm/ngồi bệt quay mặt vào camera: thân ngắn lại trong ảnh giống ngã dọc hướng camera, nhưng thân vẫn thẳng
+    đứng, hai vai dang rộng, đầu ở trên vai và gối nằm rõ dưới vai. Chỉ kết luận khi thấy đủ vai, hông, gối ở đa số frame cuối. kp: [T, 17, 2] pixel."""
+    if cfg.squat_knee <= 0:
+        return False
+    k, c = kp[-n_last:], conf[-n_last:]
+    ok = (c[:, [5, 6, 11, 12]] >= conf_thr).all(1) & (c[:, [13, 14]].max(1) >= conf_thr)
+    hits = 0
+    for q, w in zip(k[ok], c[ok]):
+        sh, hip, knee = q[[5, 6]].mean(0), q[[11, 12]].mean(0), q[[13, 14]][w[[13, 14]] >= conf_thr].mean(0)
+        ys = q[w >= conf_thr, 1]
+        head = q[:5][w[:5] >= conf_thr]
+        if len(head) and head[:, 1].mean() >= sh[1]:
+            continue                        # đầu thấp hơn vai: nằm quay đầu về phía camera, không phải ngồi xổm
+        if abs(q[5, 0] - q[6, 0]) < 0.5 * abs(hip[1] - sh[1]):
+            continue                        # hai vai chồng lên nhau: không quay mặt vào camera (nằm nghiêng dọc hướng nhìn)
+        ang = np.degrees(np.abs(np.arctan2(hip[0] - sh[0], hip[1] - sh[1])))
+        hits += bool(ang <= cfg.squat_angle and knee[1] - sh[1] >= cfg.squat_knee * max(np.ptp(ys), 1e-3))
+    return hits * 2 > len(k)
 
 
 def is_upright(x: np.ndarray, cfg: EngineConfig, n_last: int = 3) -> np.ndarray:

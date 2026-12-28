@@ -19,7 +19,8 @@ engine:
   lying_angle: 50
   lying_shrink: 0.5             # ngã về phía/ra xa camera: chiều cao thân trong ảnh còn ≤ 50% cũng coi là nằm...
   shrink_drop_speed: 2.0        # ...nếu vai vừa hạ nhanh ≥ mức này (thân/giây); ngồi xổm chồm tới thì chậm hơn
-  min_drop_speed: 1.25          # vai hạ nhanh hơn mức này (thân/giây) → báo ngay; chậm hơn → coi là tự nằm xuống
+  squat_knee: 0.4               # ngồi xổm quay mặt vào camera: gối thấp hơn vai ≥ 40% chiều cao bộ xương → không coi là nằm (0 = tắt)
+  min_drop_speed: 0.8           # vai hạ nhanh hơn mức này (thân/giây) → báo ngay; chậm hơn → coi là tự nằm xuống
   lying_hold_s: 1.5             # thấy nằm rồi phải nằm yên thêm 1,5 giây mới báo (cúi/chồm người thoáng qua → không báo)
   lost_drop_speed: 2.0          # mất khung xương: chỉ báo nếu đo được vai vừa hạ ≥ mức này (thân/giây); 0 = luôn báo
   slow_lying_s: 30              # tự nằm xuống nhưng nằm quá 30 giây thì vẫn báo (0 = không bao giờ báo)
@@ -35,6 +36,7 @@ tracker:
 privacy:
   save_thumbnail: true
   blur_faces: true
+  log_pose: true                # lưu tọa độ khớp (KHÔNG có hình) vào data/app/pose_log để phát lại ca báo nhầm/bỏ sót
   save_clip: false              # chỉ bật khi đã có sự đồng ý
   clip_seconds: 6
   retention_days: 7

@@ -13,7 +13,7 @@ from typing import Optional
 
 import numpy as np
 
-from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, is_upright, posture, still_down, torso_height
+from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, is_upright, posture, squatting, still_down, torso_height
 from src.features.window import window_features
 from src.pose.estimator import PoseEstimator
 from src.pose.tracker import ExternalIdTracker, IoUTracker
@@ -142,6 +142,8 @@ class FallPipeline:
         lying, speed = posture(wf.x, np.array(b.t), self.engine.cfg) if self.engine.cfg.lying_confirm_s > 0 else (None, None)
         if self.engine.holding(tid):
             lying = still_down(np.stack(b.kp), np.stack(b.conf), b.ref_h, self.engine.cfg, self.conf_thr)
+        if lying and squatting(np.stack(b.kp), np.stack(b.conf), self.engine.cfg, self.conf_thr):
+            lying = False
         was_holding = self.engine.holding(tid)
         ev = self.engine.update(tid, t, p, unknown, up, lying, speed)
         if self.engine.holding(tid) and not was_holding:

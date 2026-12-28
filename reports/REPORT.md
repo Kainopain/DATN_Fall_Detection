@@ -415,6 +415,34 @@ Phát lại pose đã lưu, giữ frame cuối thêm 5 s (giả định người
 - Mô hình đã train trên một phần train+val, nên các dòng train+val chỉ dùng để so trước/sau.
 - **Chưa đo trên webcam thật.** Các bộ dữ liệu này có ít cảnh ngồi xổm lâu, là nguồn báo nhầm chính ở webcam.
 
+**Lọc ngồi xổm chính diện và bắt cú ngã thấp (28/12/2026)** (`squat_knee: 0.4`, `min_drop_speed: 1.25 → 0.8`)
+
+Hai lần thử webcam với bản 25/12 (người dùng tự xác nhận từng cảnh báo, không đếm được số cú ngã bị bỏ sót):
+
+| Lần thử | Cảnh báo | Đúng | Báo nhầm |
+|---|---|---|---|
+| 25/12, khoảng 10 phút | 7 | 6 | 1 |
+| 28/12, khoảng 9 phút | 5 | 2 | 3 |
+
+Cả 4 báo nhầm là ngồi xổm quay mặt vào camera. Người dùng cũng báo có nhiều cú ngã từ tư thế ngồi/đứng không được báo; nhật ký lần 28/12 có 5 lần nghi ngã nhưng không thành cảnh báo.
+
+- **Ngồi xổm chính diện:** thân ngắn lại trong ảnh nên bị coi là nằm. Giờ bỏ qua nếu thân thẳng (≤ 25°), hai vai dang rộng, đầu trên vai và gối thấp hơn vai ≥ 40% chiều cao bộ xương.
+- **Cú ngã thấp:** ngã từ tư thế ngồi có quãng rơi ngắn nên vai hạ chậm hơn. Mốc tốc độ giảm từ 1,25 xuống 0,8 thân/giây.
+
+Phát lại pose đã lưu, giữ frame cuối thêm 7 s:
+
+| Tập | Ngã bắt được, trước → sau | Báo nhầm, trước → sau |
+|---|---|---|
+| UR Fall train+val (dùng để chọn) | 25/25 → 25/25 | 5/34 → 5/34 |
+| FallVision train+val, mẫu 300 + 300 (dùng để chọn) | 154/300 → 174/300 | 1/300 → 1/300 |
+| UR Fall test | 5/5 → 5/5 | 0/6 → 0/6 |
+| FallVision test | 421/535 → 426/535 | 1/274 → 1/274 |
+
+- Bộ lọc xổm được thiết kế từ chính vài ảnh webcam trên, và dữ liệu công khai không có báo nhầm kiểu này, nên **chưa chứng minh được trên webcam**.
+- Đánh đổi: ngã ngửa thẳng ra xa camera, chân hướng về camera, có thể trông giống ngồi xổm và bị bỏ sót.
+- FallVision test: 58/535 ca mô hình không hề nghi ngã; luật phía sau không cứu được các ca này.
+- `privacy.log_pose` lưu tọa độ khớp (không có hình) vào `data/app/pose_log`, tự xóa sau 7 ngày. Phát lại bằng `python scripts/replay_pose_log.py`.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.

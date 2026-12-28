@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 from app.db import Database, now_iso
+from app.pose_log import PoseLog
 from app.recorder import Recorder
 from src.common.draw import blur_faces, draw_pose, draw_track, text_scale
 from src.inference.capture import VideoSource
@@ -62,6 +63,8 @@ class CameraWorker:
         self.pipeline: Optional[FallPipeline] = None
         self._ring: collections.deque = collections.deque()
         self.recorder = Recorder()
+        self.pose_log = PoseLog(media_dir.parent / "pose_log", int(privacy.get("retention_days", 7))) \
+            if privacy.get("log_pose") else None
         # PyTorch giữ một nhóm luồng cho MỖI luồng gọi nó → dùng chung một luồng suy luận khi đổi nguồn nhiều lần
         self._infer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="infer")
 
@@ -80,6 +83,8 @@ class CameraWorker:
         except Exception as e:  # noqa: BLE001
             self._error(f"Không khởi động được nguồn: {e}")
             return
+        if self.pose_log is not None:
+            self.pose_log.open()
         self._stop.clear()
         self.status.running = True
         self.status.state = "RUNNING"
@@ -96,6 +101,8 @@ class CameraWorker:
         self._stop.set()
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=3)
+        if self.pose_log is not None:
+            self.pose_log.close()
         if self._src:
             self._src.stop()
             self._src = None
@@ -185,6 +192,8 @@ class CameraWorker:
                 self._error(f"Lỗi suy luận: {e}")
                 time.sleep(0.5)
                 continue
+            if self.pose_log is not None:
+                self.pose_log.write(res)
             vis = pkt.frame.copy()
             for tv in res.tracks:
                 draw_pose(vis, tv.kp, tv.kp_conf)
