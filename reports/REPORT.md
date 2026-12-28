@@ -478,6 +478,15 @@ Bản có `head_up` chạy khoảng 6 phút: 2 cảnh báo, đều đúng; ngồ
 - Đánh đổi: báo nhầm trên dữ liệu công khai tăng nhẹ. Ngồi gục đầu xuống gối lâu hơn 1,5 s có thể bị báo.
 - Trong 10 s sau một cảnh báo, cú ngã tiếp theo của cùng người không tạo cảnh báo mới.
 
+**Lần thử thứ tư ngày 28/12/2026 (bản có `down_threshold`)**
+
+Khoảng 10 phút: 4 cảnh báo, người dùng xác nhận đúng cả 4, không có báo nhầm; ngồi xổm cúi đầu nhìn xuống sàn không bị báo. Xem lại khung xương thấy:
+
+- **1 cú ngã bị bỏ sót (12:36:33):** bị xếp vào loại "tự nằm xuống từ từ" nên phải chờ 30 s. Đã sửa: đang chờ mà thấy đầu gục và vai vừa hạ ≥ 0,3 thân/giây thì chuyển sang xác nhận như một cú ngã.
+- **3 đoạn chưa rõ (12:40:53, 12:41:04, 12:41:32):** người ở sát mép dưới khung hình, thân gần thẳng đứng trong ảnh, độ tin cậy của đầu chỉ 0,2–0,5. Không phân biệt được ngồi bệt với ngã ngửa, chân hướng về camera.
+
+Sau khi sửa: UR Fall train+val 25/25 và 7/34 báo nhầm; FallVision train+val (mẫu 300 + 300) 175 → 179/300 và 2/300; UR Fall test 5/5 và 0/6; FallVision test 424/535 và 2/274 (không đổi). Phát lại ba nhật ký webcam không có cảnh báo nào ở các đoạn đã biết là ngồi xổm. Cảnh báo 12:36:45 không còn khi phát lại vì nằm trong 10 s chờ sau cảnh báo mới ở 12:36:34.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.

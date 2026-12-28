@@ -138,6 +138,9 @@ class EventEngine:
         if s.t_slow is not None:                # đã nằm xuống từ từ
             if lying is False:
                 self._reset(s)                  # ngồi/đứng dậy
+            elif down and c.lying_hold_s > 0 and self._fast(s, down):
+                # lúc đầu tưởng tự nằm xuống, giờ thấy đầu gục và vai vừa hạ → chờ xác nhận như một cú ngã
+                s.t_slow, s.t_down, s.n_upright, s.n_unclear = None, t, 0, 0
             elif c.slow_lying_s > 0 and t - s.t_slow >= c.slow_lying_s:
                 return self._fire(track_id, s, t)
             return None

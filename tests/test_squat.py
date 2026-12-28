@@ -66,6 +66,17 @@ def test_head_down_uses_lower_threshold_and_needs_hold():
     assert _down_run([True] * 10, speed=0.1) == []      # nằm xuống rất chậm
 
 
+def test_slow_lying_becomes_fall_when_head_drops():
+    def run(down):
+        e = EventEngine(EngineConfig(threshold=0.99, confirm_k=1, lying_confirm_s=3.0, lying_hold_s=1.5,
+                                     min_drop_speed=0.8, down_threshold=0.7))
+        out = [e.update(1, 0.0, 0.995, lying=True, drop_speed=0.4)]          # nằm, vai hạ chậm → chờ 30 s
+        return [ev for ev in out + [e.update(1, 0.3 * i, 0.1, lying=True, drop_speed=0.4, down=down)
+                                    for i in range(1, 12)] if ev]
+    assert len(run(True)) == 1
+    assert run(False) == []
+
+
 def test_pose_log_roundtrip(tmp_path):
     log = PoseLog(tmp_path)
     k, c = body((0, 0), (0, 30), (0, 70), (0, 90), (0, 120))
