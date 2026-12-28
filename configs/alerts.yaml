@@ -21,6 +21,10 @@ engine:
   shrink_drop_speed: 2.0        # ...nếu vai vừa hạ nhanh ≥ mức này (thân/giây); ngồi xổm chồm tới thì chậm hơn
   squat_knee: 0.4               # ngồi xổm quay mặt vào camera: gối thấp hơn vai ≥ 40% chiều cao bộ xương → không coi là nằm (0 = tắt)
   head_up: 0.3                  # thân nghiêng ≤ 60° mà đầu còn cao hơn vai ≥ 30% chiều dài thân (ngồi xổm nhìn từ bên hông) → không coi là nằm (0 = tắt)
+  down_threshold: 0.7           # ngã từ thế xổm/ngồi, kể cả ra xa camera: đầu gục ngang/thấp hơn vai + hông gần sàn → chỉ cần p ≥ 0,7 (0 = tắt)
+  down_head: 0.05               # ...đầu cao hơn vai không quá 5% chiều dài thân
+  down_hip: 0.8                 # ...hông cao hơn cổ chân không quá 80% chiều dài thân lúc đứng (loại đứng cúi người)
+  down_speed: 0.3               # ...và vai hạ ≥ mức này (thân/giây)
   min_drop_speed: 0.8           # vai hạ nhanh hơn mức này (thân/giây) → báo ngay; chậm hơn → coi là tự nằm xuống
   lying_hold_s: 1.5             # thấy nằm rồi phải nằm yên thêm 1,5 giây mới báo (cúi/chồm người thoáng qua → không báo)
   lost_drop_speed: 2.0          # mất khung xương: chỉ báo nếu đo được vai vừa hạ ≥ mức này (thân/giây); 0 = luôn báo

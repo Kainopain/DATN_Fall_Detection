@@ -460,6 +460,24 @@ Bản có `squat_knee` chạy webcam khoảng 8 phút: 5 cảnh báo, 4 đúng, 
 
 Luật được thiết kế từ đúng một báo nhầm, nên kết quả webcam trên không phải kiểm chứng độc lập; cần một lần thử mới.
 
+**Bắt cú ngã từ thế xổm, ngã ra xa camera (28/12/2026, lần thử thứ ba trong ngày)** (`down_threshold: 0.7`, `down_head`, `down_hip`, `down_speed`)
+
+Bản có `head_up` chạy khoảng 6 phút: 2 cảnh báo, đều đúng; ngồi xổm không còn bị báo. Nhưng ngã từ thế xổm ra xa camera không được báo: thân trong ảnh chỉ nghiêng 30–45° (dưới mốc 50°), quãng rơi ngắn nên có lần p không tới 0,99.
+
+- **Luật mới:** đầu ngang hoặc thấp hơn vai, hông gần sàn (so với cỡ người lúc đứng) và giữ như vậy 1,5 s thì coi là ngã, chỉ cần p ≥ 0,7.
+
+| Tập | Ngã bắt được, trước → sau | Báo nhầm, trước → sau |
+|---|---|---|
+| UR Fall train+val (dùng để chọn) | 25/25 → 25/25 | 5/34 → 7/34 |
+| FallVision train+val, mẫu 300 + 300 (dùng để chọn) | 172/300 → 175/300 | 1/300 → 2/300 |
+| UR Fall test | 5/5 → 5/5 | 0/6 → 0/6 |
+| FallVision test | 424/535 → 424/535 | 1/274 → 2/274 |
+
+- Phát lại hai nhật ký webcam 28/12: thêm 5 cú ngã trước đó bị bỏ sót, không có báo nhầm mới. Đúng/sai của 5 ca này do xem lại hình khung xương, chưa có người gán nhãn; luật cũng được thiết kế từ chính các nhật ký này.
+- Tập test đã chạy hai lần cho luật này: lần đầu 421/535, lộ ra lỗi hủy oan khi người gục đầu rồi mới nằm ngang hẳn; số trong bảng là sau khi sửa.
+- Đánh đổi: báo nhầm trên dữ liệu công khai tăng nhẹ. Ngồi gục đầu xuống gối lâu hơn 1,5 s có thể bị báo.
+- Trong 10 s sau một cảnh báo, cú ngã tiếp theo của cùng người không tạo cảnh báo mới.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.

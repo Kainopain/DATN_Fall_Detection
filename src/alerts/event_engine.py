@@ -50,6 +50,10 @@ class EngineConfig:
     squat_angle: float = 25.0     #        chỉ xét khi góc thân ≤ ... độ
     head_up: float = 0.0          # ngồi xổm/ngồi nghiêng: đầu cao hơn vai ≥ ... × chiều dài thân → không coi là nằm (0 = tắt)
     head_up_angle: float = 60.0   #        chỉ xét khi góc thân ≤ ... độ (nằm ngang hẳn thì bỏ qua luật này)
+    down_threshold: float = 0.0   # đầu gục ngang/thấp hơn vai và người ở thấp (ngã từ thế xổm/ngồi): chỉ cần p ≥ ... (0 = tắt luật này)
+    down_head: float = 0.05       #        đầu cao hơn vai không quá ... × chiều dài thân
+    down_hip: float = 0.8         #        hông cao hơn cổ chân không quá ... × chiều dài thân lúc đứng (loại cúi người khi đang đứng)
+    down_speed: float = 0.3       #        vai hạ ≥ ... thân/giây (quãng rơi ngắn nên mốc thấp hơn min_drop_speed)
     min_drop_speed: float = 0.0   # vai hạ ≥ ... thân/giây mới coi là ngã (0 = không xét tốc độ)
     lying_hold_s: float = 0.0     # thấy nằm rồi phải giữ nguyên thêm ... giây mới báo (0 = báo ngay)
     lost_drop_speed: float = 0.0  # mất khung xương lúc chờ: chỉ báo nếu ĐO ĐƯỢC vai vừa hạ ≥ ... thân/giây (0 = luôn báo)
@@ -116,16 +120,18 @@ class EventEngine:
         s.state, s.t_alert, s.t_trigger, s.t_slow, s.t_down = State.ALERT, t, None, None, None
         return FallEvent(track_id, t, s.peak, s.t_first_suspect, self.camera_id)
 
-    def _fast(self, s: _TrackState) -> bool:
+    def _fast(self, s: _TrackState, down: bool = False) -> bool:
         """Vai có hạ nhanh trong ~2 s vừa rồi không. Không đo được → coi là nhanh (thà báo nhầm hơn bỏ sót)."""
         known = [v for v in s.speeds if v is not None]
-        return not known or max(known) >= self.cfg.min_drop_speed
+        need = min(self.cfg.min_drop_speed, self.cfg.down_speed) if down else self.cfg.min_drop_speed
+        return not known or max(known) >= need
 
     def _lost_ok(self, s: _TrackState) -> bool:
         """Không thấy rõ tư thế: có đủ bằng chứng là vừa ngã không."""
         return self.cfg.lost_drop_speed <= 0 or (s.v_max is not None and s.v_max >= self.cfg.lost_drop_speed)
 
-    def _check_lying(self, track_id: int, s: _TrackState, t: float, lying: Optional[bool]) -> Optional[FallEvent]:
+    def _check_lying(self, track_id: int, s: _TrackState, t: float, lying: Optional[bool],
+                     down: bool = False) -> Optional[FallEvent]:
         c = self.cfg
         known = [v for v in s.speeds + [s.v_max] if v is not None]
         s.v_max = max(known) if known else None
@@ -147,7 +153,7 @@ class EventEngine:
                 return self._fire(track_id, s, t)
             return None
         if lying:
-            if self._fast(s):
+            if self._fast(s, down):
                 if c.lying_hold_s > 0:
                     s.t_down, s.n_upright, s.n_unclear = t, 0, 0
                     return None
@@ -178,14 +184,19 @@ class EventEngine:
 
     def update(self, track_id: int, t: float, p: Optional[float],
                unknown: bool = False, upright: Optional[bool] = None,
-               lying: Optional[bool] = None, drop_speed: Optional[float] = None) -> Optional[FallEvent]:
+               lying: Optional[bool] = None, drop_speed: Optional[float] = None,
+               down: bool = False) -> Optional[FallEvent]:
         """Cập nhật với một lượt suy luận. p=None hoặc unknown=True → UNKNOWN.
         upright: người đang đứng thẳng ở cuối window (chỉ dùng khi confirm_s > 0).
         lying: True = thân nằm ngang, False = thân thẳng, None = không rõ; drop_speed: tốc độ hạ vai lớn nhất trong window
-        (thân/giây, None = không đo được). Hai tham số này chỉ dùng khi lying_confirm_s > 0."""
+        (thân/giây, None = không đo được). Hai tham số này chỉ dùng khi lying_confirm_s > 0.
+        down: đầu gục và người ở thấp (xem head_down) → coi là nằm, dùng ngưỡng down_threshold."""
         s = self.tracks.setdefault(track_id, _TrackState())
         c = self.cfg
         s.speeds = (s.speeds + [drop_speed])[-2:]
+        down = down and c.down_threshold > 0 and c.lying_confirm_s > 0
+        lying = True if down else lying
+        theta = min(c.threshold, c.down_threshold) if down else c.threshold
 
         # Thoát COOLDOWN trước, theo thời gian
         if s.state in (State.ALERT, State.COOLDOWN):
@@ -204,7 +215,7 @@ class EventEngine:
             if not unknown and p is not None:
                 s.last_p = p
                 s.peak = max(s.peak, p)
-            return self._check_lying(track_id, s, t, lying)
+            return self._check_lying(track_id, s, t, lying, down)
 
         # Đang chờ xác nhận sau ngã
         if s.t_trigger is not None:
@@ -223,7 +234,7 @@ class EventEngine:
             return None
         s.last_p = p
 
-        if p >= c.threshold:
+        if p >= theta:
             s.streak += 1
             s.peak = max(s.peak, p)
             if s.t_first_suspect is None:
@@ -232,7 +243,7 @@ class EventEngine:
             if s.streak >= c.confirm_k:
                 if c.lying_confirm_s > 0:
                     s.t_trigger, s.n_upright, s.n_unclear = t, 0, 0
-                    return self._check_lying(track_id, s, t, lying)
+                    return self._check_lying(track_id, s, t, lying, down)
                 if c.confirm_s > 0:
                     s.t_trigger = t         # giữ SUSPECT, chờ xác nhận
                     return None
@@ -358,6 +369,31 @@ def head_raised(kp: np.ndarray, conf: np.ndarray, cfg: EngineConfig, conf_thr: f
         head, sh, hip = q[:5][w[:5] >= conf_thr].mean(0), q[[5, 6]].mean(0), q[[11, 12]].mean(0)
         ang = np.degrees(np.abs(np.arctan2(hip[0] - sh[0], hip[1] - sh[1])))
         hits += bool(ang <= cfg.head_up_angle and sh[1] - head[1] >= cfg.head_up * np.hypot(*(hip - sh)))
+    return hits * 2 > len(k)
+
+
+def torso_length(kp: np.ndarray, conf: np.ndarray, conf_thr: float = 0.3) -> Optional[float]:
+    """kp: [17, 2] của một frame → khoảng cách vai–hông (pixel); None khi không thấy đủ."""
+    if conf[[5, 6, 11, 12]].min() < conf_thr:
+        return None
+    return float(np.hypot(*(kp[[11, 12]].mean(0) - kp[[5, 6]].mean(0))))
+
+
+def head_down(kp: np.ndarray, conf: np.ndarray, stand_len: Optional[float], cfg: EngineConfig,
+              conf_thr: float = 0.3, n_last: int = 5) -> bool:
+    """Đầu gục ngang/thấp hơn vai trong khi hông đã ở gần sàn: ngã từ thế xổm/ngồi, kể cả ngã ra xa camera (thân trong
+    ảnh chỉ nghiêng 30–45°). Người ngồi xổm vẫn ngẩng đầu; người đứng cúi thì hông còn cao.
+    stand_len: chiều dài thân lúc đứng (pixel) của chính người đó. kp: [T, 17, 2] pixel."""
+    if cfg.down_threshold <= 0 or not stand_len:
+        return False
+    k, c = kp[-n_last:], conf[-n_last:]
+    ok = (c[:, [5, 6, 11, 12]] >= conf_thr).all(1) & (c[:, :5].max(1) >= conf_thr) & (c[:, 15:].max(1) >= conf_thr)
+    hits = 0
+    for q, w in zip(k[ok], c[ok]):
+        head, sh, hip = q[:5][w[:5] >= conf_thr].mean(0), q[[5, 6]].mean(0), q[[11, 12]].mean(0)
+        ankle = q[15:][w[15:] >= conf_thr].mean(0)
+        hits += bool(sh[1] - head[1] <= cfg.down_head * np.hypot(*(hip - sh))
+                     and ankle[1] - hip[1] <= cfg.down_hip * stand_len)
     return hits * 2 > len(k)
 
 

@@ -13,7 +13,8 @@ from typing import Optional
 
 import numpy as np
 
-from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, head_raised, is_upright, posture, squatting, still_down, torso_height
+from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, head_down, head_raised, is_upright, posture, \
+    squatting, still_down, torso_height, torso_length
 from src.features.window import window_features
 from src.pose.estimator import PoseEstimator
 from src.pose.tracker import ExternalIdTracker, IoUTracker
@@ -67,6 +68,8 @@ class _Buffer:
     since_infer: int = 0
     last_p: Optional[float] = None
     last_unknown: bool = False
+    torso: deque = field(default_factory=lambda: deque(maxlen=600))   # chiều dài thân ~60 s gần nhất → cỡ người lúc đứng
+    by_down: bool = False           # đang chờ xác nhận chỉ nhờ dấu hiệu đầu gục (chưa thấy thân nằm ngang)
     ref_h: Optional[float] = None   # chiều cao thân (pixel) trước cú ngã đang chờ xác nhận
 
 
@@ -118,6 +121,9 @@ class FallPipeline:
         b.kp.append(kp)
         b.conf.append(conf)
         b.t.append(t)
+        n = torso_length(kp, conf, self.conf_thr)
+        if n is not None:
+            b.torso.append(n)
         b.since_infer += 1
         return True
 
@@ -146,8 +152,18 @@ class FallPipeline:
                          for f in (squatting, head_raised)):
             lying = False
         was_holding = self.engine.holding(tid)
-        ev = self.engine.update(tid, t, p, unknown, up, lying, speed)
+        stand = float(np.percentile(b.torso, 90)) if len(b.torso) >= self.window else None
+        down = head_down(np.stack(b.kp), np.stack(b.conf), stand, self.engine.cfg, self.conf_thr)
+        if was_holding:         # mỗi lần chờ phải được xác nhận bằng chính dấu hiệu đã khởi động nó
+            if not b.by_down:
+                down = False
+            elif lying and not down:
+                # ngẩng đầu lại trong lúc chờ → chỉ là ngồi xổm cúi đầu thoáng qua, trừ khi thân đã nằm ngang hẳn
+                _, ang = torso_height(np.stack(b.kp)[-5:], np.stack(b.conf)[-5:], self.conf_thr)
+                lying = bool(np.nanmedian(ang) >= self.engine.cfg.lying_angle) if np.isfinite(ang).any() else None
+        ev = self.engine.update(tid, t, p, unknown, up, lying, speed, down)
         if self.engine.holding(tid) and not was_holding:
+            b.by_down = down and not lying
             h, _ = torso_height(np.stack(b.kp), np.stack(b.conf), self.conf_thr)
             b.ref_h = None if np.isnan(h).all() else float(np.nanpercentile(h, 90))
         if suspects is not None and before == "NORMAL" and self.engine.state_of(tid).value == "SUSPECT":
