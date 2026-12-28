@@ -26,7 +26,8 @@ class PoseLog:
             for p in self.folder.glob("pose_*.jsonl"):      # quá hạn lưu → xóa
                 if self.days > 0 and time.time() - p.stat().st_mtime > self.days * 86400:
                     p.unlink(missing_ok=True)
-            self._f = open(self.folder / f"pose_{dt.datetime.now():%Y%m%d_%H%M%S}.jsonl", "w", encoding="utf-8")
+            self._f = open(self.folder / f"pose_{dt.datetime.now():%Y%m%d_%H%M%S}.jsonl", "w", encoding="utf-8",
+                           buffering=1)     # ghi ngay từng dòng: tắt đột ngột vẫn còn dữ liệu
         except OSError:
             self._f = None      # không ghi được nhật ký thì camera vẫn chạy
 
