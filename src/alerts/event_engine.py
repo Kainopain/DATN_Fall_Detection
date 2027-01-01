@@ -422,12 +422,13 @@ def hip_ankle(kp: np.ndarray, conf: np.ndarray, conf_thr: float = 0.3) -> Option
 
 
 def on_floor(hist, t: float, cfg: EngineConfig, t_from: float = 4.0, t_to: float = 1.2,
-             n_min: int = 5) -> Optional[tuple[float, float]]:
+             n_min: int = 5, body: float = 0.0) -> Optional[tuple[float, float]]:
     """Người đã ở dưới sàn TRƯỚC khi nghi ngã (xét t_from..t_to giây trước)? → (tốc độ vai phải đạt mới coi là ngã,
     chiều dài thân lúc đó tính bằng pixel), None = không phải hoặc không thấy đủ khớp (giữ luật cũ).
     - Ngồi bệt: hông luôn sát cổ chân và thân thẳng ≤ 45° ở giây cuối của khoảng → floor_drop_speed.
     - Đã nằm sẵn suốt khoảng đó → lying_drop_speed (trở mình, cử động tay không phải cú ngã mới).
     Dùng phân vị 75/25 chứ không dùng trung vị: vừa đứng trong khoảng đó thì không tính.
+    body: chiều dài thân đã biết của người này (pixel). Khi đã nằm, thân trong ảnh có thể co ngắn nên phải dùng cỡ này.
     hist: các (thời điểm, hông–cổ chân, chiều dài thân, góc thân) từ hip_ankle."""
     a = np.array([h for h in hist if t_to <= t - h[0] <= t_from])
     if len(a) < n_min:
@@ -439,7 +440,7 @@ def on_floor(hist, t: float, cfg: EngineConfig, t_from: float = 4.0, t_to: float
     if cfg.floor_drop_speed > 0 and len(late) and np.median(late) <= 45:
         return cfg.floor_drop_speed, size
     if cfg.lying_drop_speed > 0 and t - a[0, 0] >= t_from - 1.0 and np.percentile(a[:, 3], 25) >= 60:
-        return cfg.lying_drop_speed, size
+        return cfg.lying_drop_speed, max(size, body)
     return None
 
 

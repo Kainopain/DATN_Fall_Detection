@@ -35,6 +35,8 @@ def test_on_floor_looks_before_the_fall():
     hist = lambda f, ang=10.0: [(i * 0.1, f(i * 0.1), 100.0, ang) for i in range(41)]
     assert on_floor(hist(lambda s: 40.0), 4.0, CFG) == (3.2, 100.0)
     assert on_floor(hist(lambda s: -40.0, ang=150.0), 4.0, CFG) == (2.0, 100.0)     # đã nằm sẵn
+    assert on_floor(hist(lambda s: -40.0, ang=150.0), 4.0, CFG, body=250.0) == (2.0, 250.0)    # thân co ngắn khi nằm
+    assert on_floor(hist(lambda s: 40.0), 4.0, CFG, body=250.0) == (3.2, 100.0)
     assert on_floor(hist(lambda s: 130.0), 4.0, CFG) is None
     assert on_floor(hist(lambda s: 130.0 if s < 1.5 else 20.0), 4.0, CFG) is None   # vừa đứng cách đây 2,5 s
     assert on_floor([], 4.0, CFG) is None                                            # không thấy cổ chân

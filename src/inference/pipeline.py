@@ -191,7 +191,8 @@ class FallPipeline:
                 _, ang = torso_height(np.stack(b.kp)[-5:], np.stack(b.conf)[-5:], self.conf_thr)
                 lying = bool(np.nanmedian(ang) >= self.engine.cfg.lying_angle) if np.isfinite(ang).any() else None
         if not self.engine.pending(tid):
-            b.floor = on_floor(b.hips, t, self.engine.cfg)
+            b.floor = on_floor(b.hips, t, self.engine.cfg,
+                               body=float(np.percentile(b.torso, 90)) if b.torso else 0.0)
         if b.floor:
             speed = drop_speed_px(np.stack(b.kp), np.stack(b.conf), np.array(b.t), self.conf_thr)
             speed = None if speed is None else speed / max(b.floor[1], 1.0)

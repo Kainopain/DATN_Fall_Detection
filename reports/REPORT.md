@@ -511,6 +511,12 @@ Các clip gồm cả phần đã dùng để train nên chỉ để so luật c�
 
 Phát lại: lần thử này 3 → 0 báo nhầm; lần 11:54 vẫn 3/3 ngã, 0 báo nhầm; UR Fall 30/30 ngã, 6/40 báo nhầm; FallVision 400 + 400 clip: 245 ngã (luật gốc 247), 1 báo nhầm (như luật gốc).
 
+**Lần thử webcam 12:19–12:22 (01/01/2027)**
+
+2 cảnh báo, người dùng đánh dấu cả 2 là báo nhầm; lần thử này cũng không có cú ngã nào.
+- 12:21:07: đã nằm sẵn, chỉ nhích người. Tốc độ vẫn chia cho chiều dài thân lúc nằm (co ngắn) → luật "đã nằm sẵn" nay dùng cỡ người đo được trước đó: 4,46 → 1,68, dưới mốc 2,0. Phát lại: hết báo; UR Fall, FallVision và các nhật ký webcam trước không đổi.
+- 12:22:02: nằm yên đủ 30 giây (`slow_lying_s`), đúng thiết kế, chưa đổi.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.
