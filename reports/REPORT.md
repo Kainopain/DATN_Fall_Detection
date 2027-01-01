@@ -529,6 +529,17 @@ Theo yêu cầu người dùng: chỉ cú ngã nhanh mới báo, tự nằm xu�
 
 Phát lại: ca chống đẩy hết báo, 12:34:55 vẫn báo, các nhật ký webcam trước không đổi. UR Fall 30/30 ngã, 6/40 báo nhầm; FallVision 245/400 ngã, 1/400 báo nhầm (không đổi), 13 cú ngã báo muộn hơn 0,3–1,8 giây. Mới thử trên một lần chống đẩy, mặt hướng về camera; chưa thử góc ngang hoặc quay chân về camera. Chống đẩy xong nằm sấp nghỉ ngay vẫn có thể bị báo.
 
+**Hai lần thử webcam 31/12/2026 và 01/01/2027 12:53**
+
+| Lần thử | Bản | Ngã báo đúng | Báo nhầm | Bỏ sót |
+|---|---|---|---|---|
+| 31/12, 5 clip, ~7,5 phút | 28/12 | 3 | 2 (ngồi xổm) | ít nhất 6 (5 ngã từ ghế, 1 quay lưng về camera) |
+| 01/01 12:53, ~4 phút | 01/01 (416bca3) | 4 | 2 | không thấy, xem lại mỗi giây một ảnh |
+
+Hai báo nhầm lần 12:53 là cảnh báo #332 (12:55:42) và #337 (12:57:08): người thử xác nhận chỉ nằm xuống. Trong app, hai cảnh báo này đang ở trạng thái "đã xác nhận", không phải "báo động giả". Cùng một người, cùng căn phòng đã dùng để chỉnh luật nên chưa phải kiểm chứng độc lập.
+
+Bản 01/01 phát lại theo cách đo của bản 28/12 (giữ khung cuối 7 giây): UR Fall phát triển 25/25 và 6/34 báo nhầm, kiểm tra 5/5 và 0/6; FallVision phát triển (mẫu 300 + 300) 178/300 và 2/300, kiểm tra 424/535 và 2/274. Độ trễ trên 5 chuỗi ngã UR Fall kiểm tra không đổi.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.
