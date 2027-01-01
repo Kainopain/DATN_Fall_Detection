@@ -487,6 +487,21 @@ Khoảng 10 phút: 4 cảnh báo, người dùng xác nhận đúng cả 4, khô
 
 Sau khi sửa: UR Fall train+val 25/25 và 7/34 báo nhầm; FallVision train+val (mẫu 300 + 300) 175 → 179/300 và 2/300; UR Fall test 5/5 và 0/6; FallVision test 424/535 và 2/274 (không đổi). Phát lại ba nhật ký webcam không có cảnh báo nào ở các đoạn đã biết là ngồi xổm. Cảnh báo 12:36:45 không còn khi phát lại vì nằm trong 10 s chờ sau cảnh báo mới ở 12:36:34.
 
+**Ngồi sàn rồi ngả lưng nằm bị báo nhầm (01/01/2027)**
+
+Thử webcam 11:54–11:59: 7 cảnh báo, 4 báo nhầm, đều bắt đầu khi người đã ở sát sàn. Thêm hai luật:
+- `floor_drop_speed` 3,6 và `floor_hip` 0,5: trước đó đã ngồi bệt (thân thẳng, hông sát cổ chân) thì vai phải hạ ≥ 3,6 thân/giây mới báo ngay; chậm hơn chỉ báo khi nằm quá 30 giây.
+- ID cũ mất dấu nhưng chính người đó đang đứng dưới ID mới → không báo.
+
+| Phát lại pose đã lưu (cũ → mới) | Ngã bắt được | Báo nhầm |
+|---|---|---|
+| Webcam 01/01/2027 (dùng để chỉnh) | 3/3 → 3/3 | 4 → 0 |
+| UR Fall, 70 clip | 30/30 → 30/30 | 7/40 → 6/40 |
+| FallVision, 150 + 150 clip (dùng để chỉnh) | 85 → 85 | 0 → không chạy lại |
+| FallVision, 250 + 250 clip khác | 162 → 160 | 1 → 1 |
+
+Các clip gồm cả phần đã dùng để train nên chỉ để so luật cũ với luật mới, không phải kết quả báo cáo. Mốc 3,6 lấy từ ít dữ liệu của một người. Người ngồi sàn rồi gục xuống chậm sẽ chỉ được báo sau 30 giây.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.

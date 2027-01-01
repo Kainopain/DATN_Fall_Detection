@@ -1,0 +1,76 @@
+"""Ngồi sàn rồi ngả lưng nằm (floor_drop_speed) và người đã đứng dậy dưới ID mới (_replaced)."""
+from types import SimpleNamespace
+
+import numpy as np
+
+from src.alerts.event_engine import EngineConfig, EventEngine, hip_ankle, on_floor
+from src.inference.pipeline import FallPipeline
+
+CFG = EngineConfig(threshold=0.99, confirm_k=1, lying_confirm_s=3.0, lying_hold_s=1.5, min_drop_speed=0.8,
+                   lost_drop_speed=2.0, floor_drop_speed=3.6)
+
+
+def run(speed, floor, n=8, cfg=CFG, lying=True):
+    e = EventEngine(cfg)
+    return [ev for i in range(n) if (ev := e.update(1, i * 0.3, 0.995, lying=lying, drop_speed=speed, floor=floor))]
+
+
+def test_lying_down_from_floor_is_not_a_fall():
+    assert run(2.5, floor=True) == []
+    assert len(run(2.5, floor=False)) == 1              # cùng tốc độ nhưng từ thế đứng: vẫn báo
+    assert len(run(5.0, floor=True)) == 1               # đang ngồi mà đổ xuống rất nhanh: vẫn báo
+    assert len(run(2.5, floor=True, cfg=EngineConfig(**{**CFG.__dict__, "floor_drop_speed": 0.0}))) == 1
+
+
+def test_lying_from_floor_still_alerts_after_30s():
+    ev = run(2.5, floor=True, n=120)
+    assert len(ev) == 1 and 30 <= ev[0].t_alert <= 31
+
+
+def test_lost_pose_from_floor():
+    assert run(2.5, floor=True, lying=None, n=15) == []
+    assert len(run(5.0, floor=True, lying=None, n=15)) == 1
+
+
+def test_on_floor_looks_before_the_fall():
+    hist = lambda f, ang=10.0: [(i * 0.1, f(i * 0.1), 100.0, ang) for i in range(41)]
+    assert on_floor(hist(lambda s: 40.0), 4.0, CFG)
+    assert not on_floor(hist(lambda s: 130.0), 4.0, CFG)
+    assert not on_floor(hist(lambda s: 130.0 if s < 1.5 else 20.0), 4.0, CFG)   # vừa đứng cách đây 2,5 s
+    assert not on_floor(hist(lambda s: 40.0, ang=85.0), 4.0, CFG)               # đang nằm (trên giường)
+    assert not on_floor([], 4.0, CFG)                                            # không thấy cổ chân
+    assert not on_floor(hist(lambda s: 40.0), 4.0, EngineConfig())
+
+
+def person(top, hip, ankle, x=100.0):
+    kp, c = np.zeros((17, 2), np.float32), np.ones(17, np.float32)
+    kp[:, 0] = x
+    kp[:5, 1], kp[5:11, 1], kp[11:13, 1], kp[13:15, 1], kp[15:, 1] = top - 30, top, hip, (hip + ankle) / 2, ankle
+    return kp, c
+
+
+def replaced(kp, c, box, born=1.0):
+    clf = SimpleNamespace(window=20, fps=10, stride=3)
+    p = FallPipeline(clf, None, EventEngine(CFG))
+    old = np.array([50, 200, 150, 400.0])
+    for tid, t0, n, b, (k, w) in ((1, 0.0, 11, old, person(250, 350, 380)), (2, born, 11, np.array(box, float), (kp, c))):
+        for i in range(n):
+            p._push(tid, k, w, t0 + i * 0.1)
+        q = p.buffers[tid]
+        q.first_t, q.first_box, q.last_t, q.last_box = t0, b, t0 + (n - 1) * 0.1, b
+    return p._replaced(1, born + 1.1)
+
+
+def test_same_person_standing_under_new_id():
+    near = [60, 180, 150, 400]
+    assert replaced(*person(100, 250, 400), near)
+    assert not replaced(*person(330, 350, 370), near)                       # ID mới vẫn nằm/ngồi sàn
+    assert not replaced(*person(100, 250, 400), [400, 50, 500, 400])        # người khác đứng chỗ khác
+    assert not replaced(*person(100, 250, 400), near, born=4.0)             # người khác đến sau
+
+
+def test_hip_ankle_needs_joints():
+    k, c = person(100, 250, 400)
+    assert hip_ankle(k, c) == (150.0, 150.0, 0.0)
+    c[15:] = 0
+    assert hip_ankle(k, c) is None

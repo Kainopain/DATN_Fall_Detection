@@ -13,11 +13,11 @@ from typing import Optional
 
 import numpy as np
 
-from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, head_down, head_raised, is_upright, posture, \
-    squatting, still_down, torso_height, torso_length
+from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, head_down, head_raised, hip_ankle, is_upright, \
+    on_floor, posture, squatting, still_down, torso_height, torso_length
 from src.features.window import window_features
 from src.pose.estimator import PoseEstimator
-from src.pose.tracker import ExternalIdTracker, IoUTracker
+from src.pose.tracker import ExternalIdTracker, IoUTracker, iou
 from src.training.common import FallClassifier
 
 
@@ -70,6 +70,11 @@ class _Buffer:
     last_unknown: bool = False
     torso: deque = field(default_factory=lambda: deque(maxlen=600))   # chiều dài thân ~60 s gần nhất → cỡ người lúc đứng
     by_down: bool = False           # đang chờ xác nhận chỉ nhờ dấu hiệu đầu gục (chưa thấy thân nằm ngang)
+    hips: deque = field(default_factory=lambda: deque(maxlen=60))     # (t, hông–cổ chân, chiều dài thân, góc thân) ~6 s gần nhất
+    first_t: float = 0.0            # lúc và chỗ track xuất hiện / được thấy lần cuối (xem _replaced)
+    first_box: Optional[np.ndarray] = None
+    last_t: float = 0.0
+    last_box: Optional[np.ndarray] = None
     ref_h: Optional[float] = None   # chiều cao thân (pixel) trước cú ngã đang chờ xác nhận
 
 
@@ -124,8 +129,31 @@ class FallPipeline:
         n = torso_length(kp, conf, self.conf_thr)
         if n is not None:
             b.torso.append(n)
+        h = hip_ankle(kp, conf, self.conf_thr)
+        if h is not None:
+            b.hips.append((t, *h))
         b.since_infer += 1
         return True
+
+    def _replaced(self, tid: int, t: float) -> bool:
+        """Track tid đã mất dấu, nhưng chính người đó đang đứng dưới ID mới → không phải ngã.
+        ID mới phải xuất hiện đúng chỗ, đúng lúc ID cũ mất (người khác đi tới thì xuất hiện ở chỗ khác)
+        và hiện đang đứng thẳng, hông cao hẳn so với cổ chân. Không chắc → False (vẫn báo)."""
+        old = self.buffers.get(tid)
+        if old is None or old.last_box is None or t - old.last_t < 0.5:
+            return False
+        for k, b in self.buffers.items():
+            if k == tid or b.first_box is None or not -1.0 <= b.first_t - old.last_t <= 1.0 \
+                    or iou(b.first_box, old.last_box) < 0.2 or t - b.last_t > 0.5 or len(b.kp) < 5:
+                continue
+            _, ang = torso_height(np.stack(list(b.kp)[-5:]), np.stack(list(b.conf)[-5:]), self.conf_thr)
+            # so với cỡ người đã biết: nằm dọc hướng nhìn thì thân co ngắn, tỉ lệ hông/thân trông như đang đứng
+            size = max(np.percentile(x.torso, 90) if x.torso else 0.0 for x in (old, b))
+            h = [d / max(size, n) for s, d, n, _ in b.hips if t - s <= 0.6]
+            if np.isfinite(ang).sum() >= 3 and np.nanmedian(ang) < self.engine.cfg.upright_angle \
+                    and len(h) >= 3 and np.median(h) > 0.72:
+                return True
+        return False
 
     def _step(self, tid: int, kp: np.ndarray, conf: np.ndarray, t: float,
               suspects: Optional[list] = None) -> tuple[Optional[FallEvent], float]:
@@ -161,7 +189,11 @@ class FallPipeline:
                 # ngẩng đầu lại trong lúc chờ → chỉ là ngồi xổm cúi đầu thoáng qua, trừ khi thân đã nằm ngang hẳn
                 _, ang = torso_height(np.stack(b.kp)[-5:], np.stack(b.conf)[-5:], self.conf_thr)
                 lying = bool(np.nanmedian(ang) >= self.engine.cfg.lying_angle) if np.isfinite(ang).any() else None
-        ev = self.engine.update(tid, t, p, unknown, up, lying, speed, down)
+        ev = self.engine.update(tid, t, p, unknown, up, lying, speed, down,
+                                on_floor(b.hips, t, self.engine.cfg))
+        if ev and self._replaced(tid, t):
+            ev = None
+            self.engine.drop_track(tid)
         if self.engine.holding(tid) and not was_holding:
             b.by_down = down and not lying
             h, _ = torso_height(np.stack(b.kp), np.stack(b.conf), self.conf_thr)
@@ -189,7 +221,7 @@ class FallPipeline:
         cls_ms = 0.0
         for tid in removed:
             ev = self.engine.lost(tid, t)
-            if ev:
+            if ev and not self._replaced(tid, t):
                 events.append(ev)
             self.buffers.pop(tid, None)
             self.engine.drop_track(tid)
@@ -212,6 +244,9 @@ class FallPipeline:
             if ev:
                 events.append(ev)
             b = self.buffers[tid]
+            if b.first_box is None:
+                b.first_t, b.first_box = t, d.box.copy()
+            b.last_t, b.last_box = t, d.box.copy()
             if len(b.t) < self.window:
                 state = "OBSERVING"
             elif b.last_unknown:
