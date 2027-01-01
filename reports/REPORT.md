@@ -515,7 +515,13 @@ Phát lại: lần thử này 3 → 0 báo nhầm; lần 11:54 vẫn 3/3 ngã, 0
 
 2 cảnh báo, người dùng đánh dấu cả 2 là báo nhầm; lần thử này cũng không có cú ngã nào.
 - 12:21:07: đã nằm sẵn, chỉ nhích người. Tốc độ vẫn chia cho chiều dài thân lúc nằm (co ngắn) → luật "đã nằm sẵn" nay dùng cỡ người đo được trước đó: 4,46 → 1,68, dưới mốc 2,0. Phát lại: hết báo; UR Fall, FallVision và các nhật ký webcam trước không đổi.
-- 12:22:02: nằm yên đủ 30 giây (`slow_lying_s`), đúng thiết kế, chưa đổi.
+- 12:22:02: nằm yên đủ 30 giây (`slow_lying_s`), đúng thiết kế lúc đó; sau đó luật này được tắt (xem dưới).
+
+**Tắt luật nằm lâu (`slow_lying_s` 30 → 0, 01/01/2027)**
+
+Theo yêu cầu người dùng: chỉ cú ngã nhanh mới báo, tự nằm xuống nghỉ thì không báo dù nằm bao lâu. Các chỗ phía trên ghi "nằm quá 30 giây thì báo" không còn áp dụng. Phát lại 10 nhật ký webcam: chỉ mất cảnh báo 12:22:02 (báo nhầm); UR Fall và FallVision không đổi.
+
+**Giới hạn:** người ngất hoặc lả từ từ xuống sàn sẽ không được báo. Đặt lại `slow_lying_s: 30` (giây) để bật.
 
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
