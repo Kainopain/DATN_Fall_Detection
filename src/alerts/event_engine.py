@@ -61,6 +61,7 @@ class EngineConfig:
     floor_drop_speed: float = 0.0 # TRƯỚC đó đã ngồi bệt dưới sàn: vai phải hạ ≥ ... thân/giây mới coi là ngã, chậm hơn → tự nằm xuống (0 = tắt)
     lying_drop_speed: float = 0.0 #        như trên nhưng trước đó đã NẰM sẵn (trở mình, cử động tay) (0 = tắt)
     floor_hip: float = 0.5        #        "ngồi sàn": hông cao hơn cổ chân không quá ... × chiều dài thân
+    push_up: float = 0.0          # chống đẩy: tay chống sàn và vai nhấc lên lại ≥ ... × chiều dài thân → chờ tiếp, chưa báo (0 = tắt)
     slow_lying_s: float = 30.0    # nằm xuống từ từ rồi nằm quá ... giây thì vẫn báo (0 = không bao giờ)
 
     @classmethod
@@ -140,7 +141,7 @@ class EventEngine:
         return self.cfg.lost_drop_speed <= 0 or (s.v_max is not None and s.v_max >= self.cfg.lost_drop_speed)
 
     def _check_lying(self, track_id: int, s: _TrackState, t: float, lying: Optional[bool],
-                     down: bool = False) -> Optional[FallEvent]:
+                     down: bool = False, prop: bool = False) -> Optional[FallEvent]:
         c = self.cfg
         known = [v for v in s.speeds + [s.v_max] if v is not None]
         s.v_max = max(known) if known else None
@@ -154,6 +155,9 @@ class EventEngine:
                 return self._fire(track_id, s, t)
             return None
         if s.t_down is not None:                # đã thấy nằm: đếm lượt còn nằm / mất pose so với lượt thân thẳng
+            if prop:                            # đang chống tay nâng người: đếm lại từ đầu, nằm bẹp đủ lâu mới báo
+                s.t_down, s.n_upright, s.n_unclear = t, 0, 0
+                return None
             if lying is False:
                 s.n_upright += 1
             else:
@@ -197,13 +201,15 @@ class EventEngine:
     def update(self, track_id: int, t: float, p: Optional[float],
                unknown: bool = False, upright: Optional[bool] = None,
                lying: Optional[bool] = None, drop_speed: Optional[float] = None,
-               down: bool = False, floor: float = 0.0) -> Optional[FallEvent]:
+               down: bool = False, floor: float = 0.0,
+               prop: bool = False) -> Optional[FallEvent]:
         """Cập nhật với một lượt suy luận. p=None hoặc unknown=True → UNKNOWN.
         upright: người đang đứng thẳng ở cuối window (chỉ dùng khi confirm_s > 0).
         lying: True = thân nằm ngang, False = thân thẳng, None = không rõ; drop_speed: tốc độ hạ vai lớn nhất trong window
         (thân/giây, None = không đo được). Hai tham số này chỉ dùng khi lying_confirm_s > 0.
         down: đầu gục và người ở thấp (xem head_down) → coi là nằm, dùng ngưỡng down_threshold.
-        floor: trước đó đã ở dưới sàn → tốc độ vai phải đạt (xem on_floor), chỉ xét ở lượt bắt đầu nghi ngã."""
+        floor: trước đó đã ở dưới sàn → tốc độ vai phải đạt (xem on_floor), chỉ xét ở lượt bắt đầu nghi ngã.
+        prop: đang chống tay nâng người lên (xem propped_up) → chỉ xét khi đang chờ nằm yên."""
         s = self.tracks.setdefault(track_id, _TrackState())
         c = self.cfg
         s.speeds = (s.speeds + [drop_speed])[-2:]
@@ -228,7 +234,7 @@ class EventEngine:
             if not unknown and p is not None:
                 s.last_p = p
                 s.peak = max(s.peak, p)
-            return self._check_lying(track_id, s, t, lying, down)
+            return self._check_lying(track_id, s, t, lying, down, prop)
 
         # Đang chờ xác nhận sau ngã
         if s.t_trigger is not None:
@@ -456,6 +462,28 @@ def drop_speed_px(kp: np.ndarray, conf: np.ndarray, t: np.ndarray, conf_thr: flo
         if len(j):
             v.append((y[j[0]] - y[i]) / (s[j[0]] - s[i]))
     return float(max(v)) if v else None
+
+
+def propped_up(kp: np.ndarray, conf: np.ndarray, body: float, cfg: EngineConfig, conf_thr: float = 0.3,
+               n_last: int = 3) -> bool:
+    """Chống đẩy: cổ tay ở mặt sàn (thấp hơn hông, không cao hơn cổ chân đáng kể), vai cao hơn cổ tay và vừa NHẤC LÊN
+    rõ rệt so với điểm thấp nhất trong window. Cần có chuyển động nhấc lên vì người ngã sấp duỗi tay về phía camera
+    cũng có cổ tay thấp hơn vai, nhưng nằm yên. body: chiều dài thân đã biết (pixel); kp: [T, 17, 2] pixel."""
+    if cfg.push_up <= 0 or body <= 0:
+        return False
+    ok = (conf[:, [5, 6, 11, 12]] >= conf_thr).all(1)
+    if not ok.any():
+        return False
+    low = kp[ok][:, [5, 6], 1].mean(1).max()
+    for q, w, good in zip(kp[-n_last:], conf[-n_last:], ok[-n_last:]):
+        wr, an = w[[9, 10]] >= conf_thr, w[[15, 16]] >= conf_thr
+        if not good or not wr.any():
+            continue
+        sh, hip, wrist = q[[5, 6], 1].mean(), q[[11, 12], 1].mean(), q[[9, 10]][wr, 1].mean()
+        if low - sh >= cfg.push_up * body and wrist - sh >= 0.4 * body and wrist - hip >= 0.1 * body \
+                and (not an.any() or wrist >= q[[15, 16]][an, 1].mean() - 0.25 * body):
+            return True
+    return False
 
 
 def is_upright(x: np.ndarray, cfg: EngineConfig, n_last: int = 3) -> np.ndarray:

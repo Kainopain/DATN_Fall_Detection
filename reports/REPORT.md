@@ -523,6 +523,12 @@ Theo yêu cầu người dùng: chỉ cú ngã nhanh mới báo, tự nằm xu�
 
 **Giới hạn:** người ngất hoặc lả từ từ xuống sàn sẽ không được báo. Đặt lại `slow_lying_s: 30` (giây) để bật.
 
+**Chống đẩy bị báo nhầm (webcam 12:29–12:36, 01/01/2027)**
+
+2 cảnh báo: 12:34:55 ngã, đúng; 12:35:11 chống đẩy, báo nhầm (từ đứng hạ nhanh xuống sàn, vai hạ 3,95 thân/giây). Thêm `push_up` 0,3: trong lúc chờ xác nhận, nếu tay chống sàn và vai nhấc lên lại ≥ 30% chiều dài thân thì đếm lại 1,5 giây; sau đó nằm bẹp vẫn báo.
+
+Phát lại: ca chống đẩy hết báo, 12:34:55 vẫn báo, các nhật ký webcam trước không đổi. UR Fall 30/30 ngã, 6/40 báo nhầm; FallVision 245/400 ngã, 1/400 báo nhầm (không đổi), 13 cú ngã báo muộn hơn 0,3–1,8 giây. Mới thử trên một lần chống đẩy, mặt hướng về camera; chưa thử góc ngang hoặc quay chân về camera. Chống đẩy xong nằm sấp nghỉ ngay vẫn có thể bị báo.
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.

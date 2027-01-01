@@ -14,7 +14,7 @@ from typing import Optional
 import numpy as np
 
 from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, drop_speed_px, head_down, head_raised, hip_ankle, is_upright, \
-    on_floor, posture, squatting, still_down, torso_height, torso_length
+    on_floor, posture, propped_up, squatting, still_down, torso_height, torso_length
 from src.features.window import window_features
 from src.pose.estimator import PoseEstimator
 from src.pose.tracker import ExternalIdTracker, IoUTracker, iou
@@ -196,8 +196,10 @@ class FallPipeline:
         if b.floor:
             speed = drop_speed_px(np.stack(b.kp), np.stack(b.conf), np.array(b.t), self.conf_thr)
             speed = None if speed is None else speed / max(b.floor[1], 1.0)
+        prop = was_holding and propped_up(np.stack(b.kp), np.stack(b.conf), float(np.percentile(b.torso, 90)) if b.torso else 0.0,
+                                          self.engine.cfg, self.conf_thr)
         ev = self.engine.update(tid, t, p, unknown, up, lying, speed, down,
-                                b.floor[0] if b.floor else 0.0)
+                                b.floor[0] if b.floor else 0.0, prop)
         if ev and self._replaced(tid, t):
             ev = None
             self.engine.drop_track(tid)
