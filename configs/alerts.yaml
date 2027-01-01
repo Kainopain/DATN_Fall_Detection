@@ -26,7 +26,8 @@ engine:
   down_hip: 0.8                 # ...hông cao hơn cổ chân không quá 80% chiều dài thân lúc đứng (loại đứng cúi người)
   down_speed: 0.3               # ...và vai hạ ≥ mức này (thân/giây)
   min_drop_speed: 0.8           # vai hạ nhanh hơn mức này (thân/giây) → báo ngay; chậm hơn → coi là tự nằm xuống
-  floor_drop_speed: 3.6         # đã ngồi bệt dưới sàn từ trước: vai phải hạ nhanh ≥ mức này mới báo ngay (ngồi rồi ngả lưng nằm đo được 1,4–3,1); 0 = tắt
+  floor_drop_speed: 3.2         # đã ngồi bệt dưới sàn từ trước: vai phải hạ nhanh ≥ mức này mới báo ngay (ngồi rồi ngả lưng đo được tối đa 2,7; ngã thật 3,9); 0 = tắt
+  lying_drop_speed: 2.0         # đã nằm sẵn từ trước (trở mình, cử động tay): vai phải hạ nhanh ≥ mức này mới coi là cú ngã mới; 0 = tắt
   floor_hip: 0.5                # ...ngồi bệt: thân thẳng, hông cao hơn cổ chân không quá 50% chiều dài thân
   lying_hold_s: 1.5             # thấy nằm rồi phải nằm yên thêm 1,5 giây mới báo (cúi/chồm người thoáng qua → không báo)
   lost_drop_speed: 2.0          # mất khung xương: chỉ báo nếu đo được vai vừa hạ ≥ mức này (thân/giây); 0 = luôn báo

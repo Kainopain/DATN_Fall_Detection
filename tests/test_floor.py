@@ -3,11 +3,11 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from src.alerts.event_engine import EngineConfig, EventEngine, hip_ankle, on_floor
+from src.alerts.event_engine import EngineConfig, EventEngine, drop_speed_px, hip_ankle, on_floor
 from src.inference.pipeline import FallPipeline
 
 CFG = EngineConfig(threshold=0.99, confirm_k=1, lying_confirm_s=3.0, lying_hold_s=1.5, min_drop_speed=0.8,
-                   lost_drop_speed=2.0, floor_drop_speed=3.6)
+                   lost_drop_speed=2.0, floor_drop_speed=3.2, lying_drop_speed=2.0)
 
 
 def run(speed, floor, n=8, cfg=CFG, lying=True):
@@ -16,30 +16,48 @@ def run(speed, floor, n=8, cfg=CFG, lying=True):
 
 
 def test_lying_down_from_floor_is_not_a_fall():
-    assert run(2.5, floor=True) == []
-    assert len(run(2.5, floor=False)) == 1              # cùng tốc độ nhưng từ thế đứng: vẫn báo
-    assert len(run(5.0, floor=True)) == 1               # đang ngồi mà đổ xuống rất nhanh: vẫn báo
-    assert len(run(2.5, floor=True, cfg=EngineConfig(**{**CFG.__dict__, "floor_drop_speed": 0.0}))) == 1
+    assert run(2.5, floor=3.2) == []
+    assert len(run(2.5, floor=0.0)) == 1              # cùng tốc độ nhưng từ thế đứng: vẫn báo
+    assert len(run(5.0, floor=3.2)) == 1               # đang ngồi mà đổ xuống rất nhanh: vẫn báo
 
 
 def test_lying_from_floor_still_alerts_after_30s():
-    ev = run(2.5, floor=True, n=120)
+    ev = run(2.5, floor=3.2, n=120)
     assert len(ev) == 1 and 30 <= ev[0].t_alert <= 31
 
 
 def test_lost_pose_from_floor():
-    assert run(2.5, floor=True, lying=None, n=15) == []
-    assert len(run(5.0, floor=True, lying=None, n=15)) == 1
+    assert run(2.5, floor=3.2, lying=None, n=15) == []
+    assert len(run(5.0, floor=3.2, lying=None, n=15)) == 1
 
 
 def test_on_floor_looks_before_the_fall():
     hist = lambda f, ang=10.0: [(i * 0.1, f(i * 0.1), 100.0, ang) for i in range(41)]
-    assert on_floor(hist(lambda s: 40.0), 4.0, CFG)
-    assert not on_floor(hist(lambda s: 130.0), 4.0, CFG)
-    assert not on_floor(hist(lambda s: 130.0 if s < 1.5 else 20.0), 4.0, CFG)   # vừa đứng cách đây 2,5 s
-    assert not on_floor(hist(lambda s: 40.0, ang=85.0), 4.0, CFG)               # đang nằm (trên giường)
-    assert not on_floor([], 4.0, CFG)                                            # không thấy cổ chân
-    assert not on_floor(hist(lambda s: 40.0), 4.0, EngineConfig())
+    assert on_floor(hist(lambda s: 40.0), 4.0, CFG) == (3.2, 100.0)
+    assert on_floor(hist(lambda s: -40.0, ang=150.0), 4.0, CFG) == (2.0, 100.0)     # đã nằm sẵn
+    assert on_floor(hist(lambda s: 130.0), 4.0, CFG) is None
+    assert on_floor(hist(lambda s: 130.0 if s < 1.5 else 20.0), 4.0, CFG) is None   # vừa đứng cách đây 2,5 s
+    assert on_floor([], 4.0, CFG) is None                                            # không thấy cổ chân
+    assert on_floor(hist(lambda s: 40.0), 4.0, EngineConfig()) is None               # mặc định tắt
+
+
+def test_old_speed_is_not_reused_while_lying():
+    """Nằm xuống xong mới vọt tốc độ một lần rồi nằm yên, đầu gục: không được báo (webcam 01/01/2027 12:13:55)."""
+    e = EventEngine(CFG)
+    out = [e.update(1, i * 0.3, 0.995, lying=True, drop_speed=5.0 if i == 8 else 1.0, down=i > 15, floor=3.2)
+           for i in range(40)]
+    assert not any(out)
+
+
+def test_drop_speed_ignores_shrinking_torso():
+    t = np.arange(20) * 0.1
+    kp, c = np.zeros((20, 17, 2)), np.ones((20, 17))
+    kp[:, [5, 6], 1] = np.clip(100 * t, 0, 100)[:, None]            # vai hạ 100 pixel/giây
+    kp[:, [11, 12], 1] = 120
+    assert abs(drop_speed_px(kp, c, t) - 100) < 1
+    c[5:9] = 0                                                       # mất khớp giữa chừng: vẫn đo được qua quãng trống
+    assert abs(drop_speed_px(kp, c, t) - 100) < 1
+    assert drop_speed_px(kp, c * 0, t) is None
 
 
 def person(top, hip, ankle, x=100.0):

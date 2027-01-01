@@ -502,6 +502,15 @@ Thử webcam 11:54–11:59: 7 cảnh báo, 4 báo nhầm, đều bắt đầu kh
 
 Các clip gồm cả phần đã dùng để train nên chỉ để so luật cũ với luật mới, không phải kết quả báo cáo. Mốc 3,6 lấy từ ít dữ liệu của một người. Người ngồi sàn rồi gục xuống chậm sẽ chỉ được báo sau 30 giây.
 
+**Sửa tiếp sau lần thử webcam 12:10–12:17 (01/01/2027)**
+
+3 cảnh báo, cả 3 báo nhầm khi nằm bình thường; lần thử này không có cú ngã nào nên chưa đo được khả năng bắt ngã. Nguyên nhân và cách sửa:
+- Tốc độ hạ vai chia cho chiều dài thân trong ảnh; nằm quay đầu về camera thì thân co ngắn nên tốc độ bị thổi phồng (≈ 3 → 5), lại còn được dùng lại sau đó → chia cho chiều dài thân lúc còn ngồi, chỉ tính ~2 giây gần nhất.
+- Đã nằm sẵn mà cử động nhẹ bị coi là cú ngã mới → thêm `lying_drop_speed` 2,0.
+- Đo lại đúng cách: ngồi rồi nằm bình thường tối đa 2,66, cú ngã từ thế xổm 3,86 (chỉ một mẫu) → `floor_drop_speed` 3,6 → 3,2.
+
+Phát lại: lần thử này 3 → 0 báo nhầm; lần 11:54 vẫn 3/3 ngã, 0 báo nhầm; UR Fall 30/30 ngã, 6/40 báo nhầm; FallVision 400 + 400 clip: 245 ngã (luật gốc 247), 1 báo nhầm (như luật gốc).
+
 ### 7.5 Tracker (`scripts/eval_tracking.py`, `reports/metrics/tracking_eval*.csv`)
 
 Thử trên 11 clip một người và 6 clip ghép hai người cạnh nhau. "ID thừa" là số track vượt quá số người thật.

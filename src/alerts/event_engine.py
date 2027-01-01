@@ -59,6 +59,7 @@ class EngineConfig:
     lying_hold_s: float = 0.0     # thấy nằm rồi phải giữ nguyên thêm ... giây mới báo (0 = báo ngay)
     lost_drop_speed: float = 0.0  # mất khung xương lúc chờ: chỉ báo nếu ĐO ĐƯỢC vai vừa hạ ≥ ... thân/giây (0 = luôn báo)
     floor_drop_speed: float = 0.0 # TRƯỚC đó đã ngồi bệt dưới sàn: vai phải hạ ≥ ... thân/giây mới coi là ngã, chậm hơn → tự nằm xuống (0 = tắt)
+    lying_drop_speed: float = 0.0 #        như trên nhưng trước đó đã NẰM sẵn (trở mình, cử động tay) (0 = tắt)
     floor_hip: float = 0.5        #        "ngồi sàn": hông cao hơn cổ chân không quá ... × chiều dài thân
     slow_lying_s: float = 30.0    # nằm xuống từ từ rồi nằm quá ... giây thì vẫn báo (0 = không bao giờ)
 
@@ -90,7 +91,7 @@ class _TrackState:
     v_max: Optional[float] = None       # tốc độ hạ vai lớn nhất đo được quanh lúc nghi ngã
     speeds: list = field(default_factory=list)   # tốc độ hạ vai của 2 window gần nhất
     t_down: Optional[float] = None      # đã thấy nằm sau cú hạ nhanh, đang chờ xem có nằm yên không
-    floor: bool = False                 # lúc bắt đầu nghi ngã thì người đã ngồi bệt dưới sàn từ trước
+    floor: float = 0.0                  # lúc bắt đầu nghi ngã đã ở dưới sàn từ trước: tốc độ vai phải đạt (0 = không phải)
     t_slow: Optional[float] = None      # nằm xuống từ từ, tính từ lúc này
 
 
@@ -119,17 +120,18 @@ class EventEngine:
         s.state, s.streak, s.t_first_suspect, s.peak, s.t_trigger = State.NORMAL, 0, None, 0.0, None
         s.n_upright = s.n_unclear = 0
         s.t_slow = s.t_down = s.v_max = None
-        s.floor = False
+        s.floor = 0.0
 
     def _fire(self, track_id: int, s: _TrackState, t: float) -> FallEvent:
         s.state, s.t_alert, s.t_trigger, s.t_slow, s.t_down = State.ALERT, t, None, None, None
         return FallEvent(track_id, t, s.peak, s.t_first_suspect, self.camera_id)
 
-    def _fast(self, s: _TrackState, down: bool = False) -> bool:
+    def _fast(self, s: _TrackState, down: bool = False, recent: bool = False) -> bool:
         """Vai có hạ nhanh trong ~2 s vừa rồi không. Không đo được → coi là nhanh (thà báo nhầm hơn bỏ sót)."""
         known = [v for v in s.speeds if v is not None]
         if s.floor:             # ngồi sàn rồi ngả lưng: không đo được tốc độ thì coi là tự nằm xuống
-            return max(known + [s.v_max or 0.0]) >= self.cfg.floor_drop_speed
+            # recent: chỉ tính ~2 s vừa rồi, không dùng lại tốc độ của lần nằm xuống trước đó
+            return max(known + [0.0 if recent else s.v_max or 0.0]) >= s.floor
         need = min(self.cfg.min_drop_speed, self.cfg.down_speed) if down else self.cfg.min_drop_speed
         return not known or max(known) >= need
 
@@ -145,7 +147,7 @@ class EventEngine:
         if s.t_slow is not None:                # đã nằm xuống từ từ
             if lying is False:
                 self._reset(s)                  # ngồi/đứng dậy
-            elif down and c.lying_hold_s > 0 and self._fast(s, down):
+            elif (down or (s.floor and t - s.t_slow <= 1.5)) and c.lying_hold_s > 0 and self._fast(s, down, recent=True):
                 # lúc đầu tưởng tự nằm xuống, giờ thấy đầu gục và vai vừa hạ → chờ xác nhận như một cú ngã
                 s.t_slow, s.t_down, s.n_upright, s.n_unclear = None, t, 0, 0
             elif c.slow_lying_s > 0 and t - s.t_slow >= c.slow_lying_s:
@@ -195,13 +197,13 @@ class EventEngine:
     def update(self, track_id: int, t: float, p: Optional[float],
                unknown: bool = False, upright: Optional[bool] = None,
                lying: Optional[bool] = None, drop_speed: Optional[float] = None,
-               down: bool = False, floor: bool = False) -> Optional[FallEvent]:
+               down: bool = False, floor: float = 0.0) -> Optional[FallEvent]:
         """Cập nhật với một lượt suy luận. p=None hoặc unknown=True → UNKNOWN.
         upright: người đang đứng thẳng ở cuối window (chỉ dùng khi confirm_s > 0).
         lying: True = thân nằm ngang, False = thân thẳng, None = không rõ; drop_speed: tốc độ hạ vai lớn nhất trong window
         (thân/giây, None = không đo được). Hai tham số này chỉ dùng khi lying_confirm_s > 0.
         down: đầu gục và người ở thấp (xem head_down) → coi là nằm, dùng ngưỡng down_threshold.
-        floor: trước đó đã ngồi bệt dưới sàn (xem on_floor) → chỉ xét ở lượt bắt đầu nghi ngã."""
+        floor: trước đó đã ở dưới sàn → tốc độ vai phải đạt (xem on_floor), chỉ xét ở lượt bắt đầu nghi ngã."""
         s = self.tracks.setdefault(track_id, _TrackState())
         c = self.cfg
         s.speeds = (s.speeds + [drop_speed])[-2:]
@@ -254,7 +256,7 @@ class EventEngine:
             if s.streak >= c.confirm_k:
                 if c.lying_confirm_s > 0:
                     s.t_trigger, s.n_upright, s.n_unclear = t, 0, 0
-                    s.floor = floor and c.floor_drop_speed > 0
+                    s.floor = floor
                     return self._check_lying(track_id, s, t, lying, down)
                 if c.confirm_s > 0:
                     s.t_trigger = t         # giữ SUSPECT, chờ xác nhận
@@ -419,16 +421,40 @@ def hip_ankle(kp: np.ndarray, conf: np.ndarray, conf_thr: float = 0.3) -> Option
     return float(kp[15:][ok, 1].mean() - kp[[11, 12], 1].mean()), n, float(np.degrees(np.arctan2(abs(dx), dy)))
 
 
-def on_floor(hist, t: float, cfg: EngineConfig, t_from: float = 4.0, t_to: float = 1.2, n_min: int = 5) -> bool:
-    """Đã ngồi bệt dưới sàn TRƯỚC khi nghi ngã: trong khoảng t_from..t_to giây trước, hông luôn sát cổ chân.
-    Dùng phân vị 75 chứ không dùng trung vị: vừa đứng trong khoảng đó thì không tính là ngồi sàn.
-    Ngay trước đó (1 giây cuối của khoảng) thân còn phải thẳng ≤ 45°: đang NẰM trên giường rồi lăn xuống đất vẫn là ngã.
-    hist: các (thời điểm, hông–cổ chân, chiều dài thân, góc thân) từ hip_ankle. Không thấy đủ khớp → False (giữ luật cũ)."""
-    if cfg.floor_drop_speed <= 0:
-        return False
-    a = np.array([(d, n) for s, d, n, _ in hist if t_to <= t - s <= t_from])
-    ang = [g for s, _, _, g in hist if t_to <= t - s <= t_to + 1.0]
-    return len(a) >= n_min and len(ang) > 0 and np.median(ang) <= 45 and bool(np.percentile(a[:, 0], 75) <= cfg.floor_hip * np.median(a[:, 1]))
+def on_floor(hist, t: float, cfg: EngineConfig, t_from: float = 4.0, t_to: float = 1.2,
+             n_min: int = 5) -> Optional[tuple[float, float]]:
+    """Người đã ở dưới sàn TRƯỚC khi nghi ngã (xét t_from..t_to giây trước)? → (tốc độ vai phải đạt mới coi là ngã,
+    chiều dài thân lúc đó tính bằng pixel), None = không phải hoặc không thấy đủ khớp (giữ luật cũ).
+    - Ngồi bệt: hông luôn sát cổ chân và thân thẳng ≤ 45° ở giây cuối của khoảng → floor_drop_speed.
+    - Đã nằm sẵn suốt khoảng đó → lying_drop_speed (trở mình, cử động tay không phải cú ngã mới).
+    Dùng phân vị 75/25 chứ không dùng trung vị: vừa đứng trong khoảng đó thì không tính.
+    hist: các (thời điểm, hông–cổ chân, chiều dài thân, góc thân) từ hip_ankle."""
+    a = np.array([h for h in hist if t_to <= t - h[0] <= t_from])
+    if len(a) < n_min:
+        return None
+    size = float(np.percentile(a[:, 2], 75))
+    if np.percentile(a[:, 1], 75) > cfg.floor_hip * np.median(a[:, 2]):
+        return None
+    late = a[t - a[:, 0] <= t_to + 1.0, 3]
+    if cfg.floor_drop_speed > 0 and len(late) and np.median(late) <= 45:
+        return cfg.floor_drop_speed, size
+    if cfg.lying_drop_speed > 0 and t - a[0, 0] >= t_from - 1.0 and np.percentile(a[:, 3], 25) >= 60:
+        return cfg.lying_drop_speed, size
+    return None
+
+
+def drop_speed_px(kp: np.ndarray, conf: np.ndarray, t: np.ndarray, conf_thr: float = 0.3, min_dt: float = 0.3,
+                  max_dt: float = 1.0) -> Optional[float]:
+    """Tốc độ hạ vai lớn nhất trong window, pixel/giây. Khác posture(): không chia cho chiều dài thân trong window, vì
+    nằm dọc hướng nhìn thì thân co ngắn và tốc độ bị thổi phồng. Mất khớp ở giữa thì lấy trung bình qua quãng trống."""
+    ok = (conf[:, [5, 6]] >= conf_thr).all(1)
+    y, s = kp[ok][:, [5, 6], 1].mean(1), np.asarray(t)[ok]
+    v = []
+    for i in range(len(s)):
+        j = np.flatnonzero((s - s[i] >= min_dt - 1e-3) & (s - s[i] <= max_dt))
+        if len(j):
+            v.append((y[j[0]] - y[i]) / (s[j[0]] - s[i]))
+    return float(max(v)) if v else None
 
 
 def is_upright(x: np.ndarray, cfg: EngineConfig, n_last: int = 3) -> np.ndarray:

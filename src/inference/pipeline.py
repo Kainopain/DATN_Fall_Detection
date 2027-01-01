@@ -13,7 +13,7 @@ from typing import Optional
 
 import numpy as np
 
-from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, head_down, head_raised, hip_ankle, is_upright, \
+from src.alerts.event_engine import EngineConfig, EventEngine, FallEvent, drop_speed_px, head_down, head_raised, hip_ankle, is_upright, \
     on_floor, posture, squatting, still_down, torso_height, torso_length
 from src.features.window import window_features
 from src.pose.estimator import PoseEstimator
@@ -71,6 +71,7 @@ class _Buffer:
     torso: deque = field(default_factory=lambda: deque(maxlen=600))   # chiều dài thân ~60 s gần nhất → cỡ người lúc đứng
     by_down: bool = False           # đang chờ xác nhận chỉ nhờ dấu hiệu đầu gục (chưa thấy thân nằm ngang)
     hips: deque = field(default_factory=lambda: deque(maxlen=60))     # (t, hông–cổ chân, chiều dài thân, góc thân) ~6 s gần nhất
+    floor: Optional[tuple] = None   # đã ở dưới sàn trước khi nghi ngã: (tốc độ cần đạt, chiều dài thân lúc đó), xem on_floor
     first_t: float = 0.0            # lúc và chỗ track xuất hiện / được thấy lần cuối (xem _replaced)
     first_box: Optional[np.ndarray] = None
     last_t: float = 0.0
@@ -189,8 +190,13 @@ class FallPipeline:
                 # ngẩng đầu lại trong lúc chờ → chỉ là ngồi xổm cúi đầu thoáng qua, trừ khi thân đã nằm ngang hẳn
                 _, ang = torso_height(np.stack(b.kp)[-5:], np.stack(b.conf)[-5:], self.conf_thr)
                 lying = bool(np.nanmedian(ang) >= self.engine.cfg.lying_angle) if np.isfinite(ang).any() else None
+        if not self.engine.pending(tid):
+            b.floor = on_floor(b.hips, t, self.engine.cfg)
+        if b.floor:
+            speed = drop_speed_px(np.stack(b.kp), np.stack(b.conf), np.array(b.t), self.conf_thr)
+            speed = None if speed is None else speed / max(b.floor[1], 1.0)
         ev = self.engine.update(tid, t, p, unknown, up, lying, speed, down,
-                                on_floor(b.hips, t, self.engine.cfg))
+                                b.floor[0] if b.floor else 0.0)
         if ev and self._replaced(tid, t):
             ev = None
             self.engine.drop_track(tid)
